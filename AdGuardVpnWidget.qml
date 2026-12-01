@@ -1069,7 +1069,7 @@ PluginComponent {
                                     font.pixelSize: Theme.fontSizeSmall
                                 }
 
-                                DankTextField {
+                                DTextField {
                                     id: locationsSearchInput
                                     width: parent.width
                                     height: 42
@@ -1091,7 +1091,7 @@ PluginComponent {
                                     font.pixelSize: Theme.fontSizeSmall
                                 }
 
-                                DankTextField {
+                                DTextField {
                                     id: locationInput
                                     width: parent.width
                                     height: 42
@@ -1509,7 +1509,7 @@ PluginComponent {
                                         width: parent.width
                                         spacing: Theme.spacingS
 
-                                        DankTextField {
+                                        DTextField {
                                             id: dnsInput
                                             Layout.fillWidth: true
                                             Layout.minimumWidth: 0
