@@ -856,7 +856,7 @@ Item {
             TARGET=""
 
             for candidate in \
-                "${tunnelLogPath}" \
+                '${tunnelLogPath}' \
                 "$HOME_DIR/.local/share/adguardvpn-cli/tunnel.log" \
                 "$HOME_DIR/.local/state/adguardvpn-cli/tunnel.log" \
                 "$HOME_DIR/.cache/adguardvpn-cli/tunnel.log" \
@@ -957,10 +957,14 @@ Item {
 
             const missingLog = exitCode === 44;
             const openUnsupported = exitCode === 45;
-            const outputLines = (cleanOutput(stdout) || "").split("\n").map(line => line.trim()).filter(Boolean);
+            // The script prints "<path>\n<manual command>" on exit 45, plus `DBG:`
+            // diagnostics that may come first (a terminal that failed to open),
+            // so the two kinds of line are told apart by prefix, not position.
+            const allLines = (cleanOutput(stdout) || "").split("\n").map(line => line.trim()).filter(Boolean);
+            const outputLines = allLines.filter(line => line.indexOf("DBG:") !== 0);
             const resolvedPath = outputLines.length > 0 ? outputLines[0] : tunnelLogPath;
             const manualCommand = outputLines.length > 1 ? outputLines[1] : `tail -n 200 -f '${resolvedPath}'`;
-            const debugLine = outputLines.length > 2 ? outputLines[2] : "";
+            const debugLine = allLines.filter(line => line.indexOf("DBG:") === 0).join(" | ");
             lastError = missingLog ? t("toast.log_missing", "Tunnel log file not found: {path}", {
                 path: tunnelLogPath
             }) : (openUnsupported ? t("toast.log_open_unsupported", "Could not open a terminal/editor automatically. Log: {path}", {
@@ -1010,7 +1014,7 @@ Item {
             }
 
             HOME_DIR="$(resolve_home)"
-            SOCKET_PATH="${controlSocketPath}"
+            SOCKET_PATH='${controlSocketPath}'
             case "$SOCKET_PATH" in
                 '$HOME'/*)
                     SOCKET_PATH="$HOME_DIR/\${SOCKET_PATH#'$HOME'/}"
