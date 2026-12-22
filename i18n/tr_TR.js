@@ -63,6 +63,7 @@ var translations = ({
 
     "hero.eyebrow": "Tünel kontrolü",
     "hero.offline_hint": "Trafiği güvenceye almaya, bölgeleri değiştirmeye ve taşıma davranışını ayarlamaya hazır.",
+    "hero.connected_hint": "Trafik korunuyor. Bölgeyi değiştirin veya aktarımı istediğiniz zaman ayarlayın.",
     "hero.unavailable_hint": "CLI yolunu ve oturum durumunu ayarlardan kontrol edin.",
     "hero.command_output": "Komut çıktısı",
     "hero.connect_description": "VPN'i tercih ettiğiniz strateji ve geçerli çalışma zamanı ayarlarını kullanarak başlatın.",

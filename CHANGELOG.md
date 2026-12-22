@@ -17,6 +17,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - "Could not open the tunnel log" (exit 45) reported a debug line as the log path when a terminal failed to open first: `DBG:` diagnostics are now separated from the path and the manual command by prefix, not by position.
 - The connect preflight and the log opener now honour their own `$HOME` fallback (passwd lookup) for the control socket and the primary log path; the path was expanded too early for the fallback to apply.
 - `scripts/adguardvpn-dms-control` accepts non-ASCII locations such as `São Paulo` in the C locale (the usual locale under `sudo`). The check now rejects control characters (`[:cntrl:]`) instead of everything the current locale calls non-printable. Reinstall the helper to pick this up.
+- A failed action stays visible in the popout: its error used to be wiped by the status poll that follows (a fraction of a second later), leaving only the toast. It now remains in the hero, with the location hint, until the next action starts, and a failed command's output is highlighted.
+- The login command box no longer overflows its card with a long CLI path: the command stays on one line and is elided in the middle (the copy button still copies it in full).
+- The protocol button no longer truncates its label in longer languages (`Autom…` in Portuguese): Mode and Protocol now span the full width like the other configuration groups, which also gives every option its icon.
+- While a command runs the popout names it in the UI language (`Running: Fastest`) instead of the internal operation id (`connectFastest.prepare`).
+- When connected, the hero no longer says the plugin is "ready to secure traffic"; new key `hero.connected_hint` (all 22 locales).
+- The popout header formats the location like the rest of the UI (`Connected (Sao Paulo)`, not `SAO PAULO`).
+- "Last command" shows the CLI by name instead of its full path, so the command itself is not pushed out of view.
 - `scripts/validate-qml.sh` always uses the Qt 6 `qmlformat`. On systems that also ship Qt 5 it silently picked the Qt 5 binary; in CI a missing formatter is now an error instead of a skipped check.
 
 ### Added
@@ -30,7 +37,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ### Changed
 
 - Tooling: Node.js 26 LTS and npm 12 in CI (`.node-version`, `packageManager`), `actions/checkout` v7.0.1, `actions/setup-node` v7.2.0, KaTeX override raised to 0.19, Dependabot now also updates GitHub Actions.
-- Removed 8 translation keys that no code used from all 22 locales (172 keys each).
+- Removed 8 translation keys that no code used from all 22 locales (173 keys each, with the new `hero.connected_hint`).
 
 ## [1.7.0] - 2026-11-26
 

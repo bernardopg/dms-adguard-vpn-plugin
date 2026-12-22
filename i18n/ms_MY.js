@@ -67,6 +67,7 @@ var translations = ({
 
     "hero.eyebrow": "Kawalan terowong",
     "hero.offline_hint": "Sedia untuk mengamankan trafik, menukar rantau, dan menala kelakuan pengangkutan.",
+    "hero.connected_hint": "Trafik dilindungi. Tukar rantau atau laraskan pengangkutan pada bila-bila masa.",
     "hero.unavailable_hint": "Semak laluan CLI dan keadaan sesi dalam tetapan.",
     "hero.command_output": "Output arahan",
     "hero.connect_description": "Mulakan VPN menggunakan strategi pilihan dan tetapan runtime semasa.",

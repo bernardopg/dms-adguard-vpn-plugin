@@ -63,6 +63,7 @@ var translations = ({
 
     "hero.eyebrow": "Contrôle du tunnel",
     "hero.offline_hint": "Prêt à sécuriser le trafic, changer de région et ajuster le comportement du transport.",
+    "hero.connected_hint": "Le trafic est protégé. Changez de région ou ajustez le transport à tout moment.",
     "hero.unavailable_hint": "Vérifiez le chemin de la CLI et l'état de la session dans les paramètres.",
     "hero.command_output": "Sortie de la commande",
     "hero.connect_description": "Démarrez le VPN avec votre stratégie préférée et les paramètres d'exécution actuels.",

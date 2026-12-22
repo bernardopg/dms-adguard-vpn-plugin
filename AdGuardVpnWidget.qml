@@ -111,19 +111,67 @@ PluginComponent {
         return root.safeText(AdGuardVpnService.statusSummary, root.t("status.disconnected", "Disconnected"));
     }
 
+    // The last failed action stays visible until the next action starts; a
+    // plain status error (lastError) only lasts until the next good poll.
+    readonly property string heroError: AdGuardVpnService.lastError || (AdGuardVpnService.commandRunning ? "" : AdGuardVpnService.actionError)
+
     readonly property string heroSupportingText: {
-        if (AdGuardVpnService.lastError) {
-            return AdGuardVpnService.lastError;
+        if (root.heroError) {
+            return root.heroError;
         }
         if (!AdGuardVpnService.cliAvailable) {
             return root.t("hero.unavailable_hint", "Check the CLI path and session state in settings.");
         }
         if (AdGuardVpnService.commandRunning) {
             return root.t("status.running_command", "Running: {command}", {
-                command: AdGuardVpnService.runningCommand
+                command: root.commandLabel(AdGuardVpnService.runningCommand)
             });
         }
+        if (AdGuardVpnService.isConnected) {
+            return root.t("hero.connected_hint", "Traffic is protected. Switch regions or tune the transport at any time.");
+        }
         return root.t("hero.offline_hint", "Ready to secure traffic, switch regions, and tune transport behavior.");
+    }
+
+    // Header line of the popout: same state as the Service summary, with the
+    // location formatted like everywhere else in the UI.
+    readonly property string statusLine: {
+        if (!AdGuardVpnService.cliAvailable) {
+            return root.t("popout.details.cli_unavailable", "adguardvpn-cli not available");
+        }
+        if (AdGuardVpnService.isConnected && AdGuardVpnService.connectedLocation) {
+            return root.t("status.connected", "Connected ({location})", {
+                location: root.formatLocationName(AdGuardVpnService.connectedLocation)
+            });
+        }
+        return AdGuardVpnService.statusSummary;
+    }
+
+    // Human label for a Service operation id such as "connectFastest.prepare".
+    function commandLabel(operation) {
+        const id = (operation || "").toString().split(".")[0];
+        if (id === "connectFastest") {
+            return root.t("action.fastest", "Fastest");
+        }
+        if (id === "connectLocation") {
+            return root.t("action.connect", "Connect");
+        }
+        if (id === "disconnect") {
+            return root.t("action.disconnect", "Disconnect");
+        }
+        if (id === "setMode") {
+            return root.t("config.mode", "Mode");
+        }
+        if (id === "setProtocol") {
+            return root.t("config.protocol", "Protocol");
+        }
+        if (id === "setUpdateChannel") {
+            return root.t("config.update_channel", "Update channel");
+        }
+        if (id === "setDns") {
+            return root.t("config.dns_upstream", "DNS upstream");
+        }
+        return id;
     }
 
     function formatTimestamp(ms) {
@@ -639,7 +687,7 @@ PluginComponent {
             id: popout
 
             headerText: root.t("app.title", "AdGuard VPN")
-            detailsText: AdGuardVpnService.cliAvailable ? AdGuardVpnService.statusSummary : root.t("popout.details.cli_unavailable", "adguardvpn-cli not available")
+            detailsText: root.statusLine
             showCloseButton: true
 
             Item {
@@ -773,7 +821,7 @@ PluginComponent {
                                 StyledText {
                                     width: parent.width
                                     text: root.heroSupportingText
-                                    color: AdGuardVpnService.lastError ? Theme.warning : Theme.surfaceVariantText
+                                    color: root.heroError ? Theme.warning : Theme.surfaceVariantText
                                     font.pixelSize: Theme.fontSizeSmall
                                     wrapMode: Text.WordWrap
                                 }
@@ -825,11 +873,18 @@ PluginComponent {
                                                     anchors.verticalCenter: parent.verticalCenter
                                                     anchors.left: parent.left
                                                     anchors.leftMargin: Theme.spacingM
+                                                    anchors.right: parent.right
+                                                    anchors.rightMargin: Theme.spacingM
                                                     text: `${root.loginCommand} login`
                                                     color: Theme.surfaceText
                                                     font.pixelSize: Theme.fontSizeSmall
                                                     font.family: "monospace"
-                                                    elide: Text.ElideRight
+                                                    // A long binary path keeps both ends: where it
+                                                    // lives and the `login` that has to be typed.
+                                                    elide: Text.ElideMiddle
+                                                    // StyledText wraps by default; a command is one line.
+                                                    wrapMode: Text.NoWrap
+                                                    maximumLineCount: 1
                                                 }
                                             }
 
@@ -1045,7 +1100,7 @@ PluginComponent {
                                         StyledText {
                                             width: parent.width
                                             text: AdGuardVpnService.lastCommandOutput
-                                            color: Theme.surfaceText
+                                            color: AdGuardVpnService.lastCommandExitCode === 0 ? Theme.surfaceText : Theme.warning
                                             font.pixelSize: Theme.fontSizeSmall
                                             wrapMode: Text.WordWrap
                                             maximumLineCount: 4
@@ -1394,6 +1449,7 @@ PluginComponent {
 
                                 ConfigGroup {
                                     Layout.fillWidth: true
+                                    Layout.columnSpan: 2
                                     title: root.t("config.mode", "Mode")
 
                                     RowLayout {
@@ -1424,6 +1480,7 @@ PluginComponent {
 
                                 ConfigGroup {
                                     Layout.fillWidth: true
+                                    Layout.columnSpan: 2
                                     title: root.t("config.protocol", "Protocol")
 
                                     RowLayout {

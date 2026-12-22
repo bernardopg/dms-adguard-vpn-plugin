@@ -63,6 +63,7 @@ var translations = ({
 
     "hero.eyebrow": "التحكم بالنفق",
     "hero.offline_hint": "جاهز لتأمين حركة المرور وتبديل المناطق وضبط سلوك النقل.",
+    "hero.connected_hint": "حركة البيانات محمية. بدّل المنطقة أو اضبط النقل في أي وقت.",
     "hero.unavailable_hint": "تحقق من مسار CLI وحالة الجلسة في الإعدادات.",
     "hero.command_output": "مخرج الأمر",
     "hero.connect_description": "ابدأ VPN باستخدام الاستراتيجية المفضلة لديك وإعدادات التشغيل الحالية.",
