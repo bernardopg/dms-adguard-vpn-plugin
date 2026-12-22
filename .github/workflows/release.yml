@@ -1,0 +1,97 @@
+# Release pipeline: runs when a version tag is pushed.
+#
+#   verify ── quality (the whole Quality pipeline) ── publish
+#
+# EN: `verify` refuses a tag that does not match plugin.json, the CHANGELOG
+#     and the release notes. Only then the full Quality pipeline runs on the
+#     tagged commit, and only if it passes the GitHub release is created from
+#     docs/releases/<tag>.md. `publish` is the only job that can write.
+# PT-BR: `verify` recusa uma tag que não bate com plugin.json, CHANGELOG e
+#     notas da versão. Só então o pipeline Quality inteiro roda no commit da
+#     tag, e só se ele passar o release do GitHub é criado a partir de
+#     docs/releases/<tag>.md. `publish` é o único job com permissão de escrita.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify:
+    name: Verify release metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Tag matches plugin.json, CHANGELOG and release notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: node scripts/check-release.mjs "$TAG"
+
+  quality:
+    name: Quality
+    needs: verify
+    permissions:
+      contents: read # the called workflow only reads the repository
+    # `./` (not the newer `$/`): actionlint, which gates this repo, only knows `./`.
+    uses: ./.github/workflows/quality.yml # zizmor: ignore[self-repository]
+
+  publish:
+    name: Publish GitHub release
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the GitHub release for the pushed tag
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # EN: Title = first heading of the notes file. A release that already
+      #     exists (created by hand) is left untouched.
+      # PT-BR: Título = primeiro heading do arquivo de notas. Um release que já
+      #        existe (criado à mão) não é alterado.
+      - name: Create the release from docs/releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          notes="docs/releases/${TAG}.md"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists; nothing to do." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          title="$(sed -n 's/^# //p' "$notes" | head -n 1)"
+          gh release create "$TAG" \
+            --verify-tag \
+            --title "${title:-$TAG}" \
+            --notes-file "$notes"
+          echo "Published $TAG" >> "$GITHUB_STEP_SUMMARY"

@@ -59,6 +59,10 @@ git push origin main --tags
 
 ## 6. Publish
 
+Pushing the tag starts the **Release** workflow: it checks that the tag matches `plugin.json`, the `CHANGELOG.md` section and `docs/releases/vX.Y.Z.md` (`node scripts/check-release.mjs vX.Y.Z`), runs the whole Quality pipeline on the tagged commit, and only then creates the GitHub release from the notes file (title = its first heading).
+
+- [ ] The Release workflow is green and the GitHub release exists.
+- [ ] If the manifest metadata changed (capabilities, description, `requires_dms`), update `plugins/bernardopg-adguard-vpn.json` in the registry.
 - [ ] Open/update the registry submission PR at [duxlabs-dev/dux-plugin-registry](https://github.com/duxlabs-dev/dux-plugin-registry) with the new version.
 - [ ] Confirm the registry CI validates the updated `plugin.json`.
 
@@ -115,5 +119,9 @@ git push origin main --tags
 
 ### 6. Publicação
 
+O push da tag dispara o workflow **Release**: ele confere que a tag bate com `plugin.json`, com a seção do `CHANGELOG.md` e com `docs/releases/vX.Y.Z.md` (`node scripts/check-release.mjs vX.Y.Z`), roda o pipeline Quality inteiro no commit da tag e só então cria o release no GitHub a partir do arquivo de notas (título = primeiro heading).
+
+- [ ] O workflow Release está verde e o release existe no GitHub.
+- [ ] Se os metadados do manifesto mudaram (capabilities, descrição, `requires_dms`), atualize `plugins/bernardopg-adguard-vpn.json` no registro.
 - [ ] Abra ou atualize o PR de submissão no registro [duxlabs-dev/dux-plugin-registry](https://github.com/duxlabs-dev/dux-plugin-registry).
 - [ ] Confirme que o CI do registro valida o `plugin.json` atualizado.
