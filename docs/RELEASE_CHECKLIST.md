@@ -27,12 +27,11 @@ Step-by-step process for publishing a new plugin version. Ensures consistency ac
 ## 3. Run Quality Checks
 
 ```bash
-node scripts/check-i18n-keys.mjs   # i18n key parity
-bash scripts/lint-markdown.sh       # Markdown lint
-bash scripts/validate-qml.sh        # QML syntax validation
+npm run check           # i18n, Markdown, QML, shell lint, tests + coverage gate
+npm run check:dms-api   # test doubles vs. the running DankMaterialShell
 ```
 
-- [ ] All three pass with no errors.
+- [ ] Both pass with no errors.
 
 ## 4. Manual Validation
 
@@ -84,12 +83,11 @@ Processo para publicar uma nova versão do plugin mantendo manifest, changelog e
 ### 3. Rodar checks de qualidade
 
 ```bash
-node scripts/check-i18n-keys.mjs
-bash scripts/lint-markdown.sh
-bash scripts/validate-qml.sh
+npm run check           # i18n, Markdown, QML, lint de shell, testes + gate de cobertura
+npm run check:dms-api   # dublês de teste vs. o DankMaterialShell em execução
 ```
 
-- [ ] Os três checks passam sem erro.
+- [ ] Os dois passam sem erro.
 
 ### 4. Validação manual
 

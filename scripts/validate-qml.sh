@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Detect qmlformat binary — name varies by Qt version and distro:
-#   qmlformat   (Qt5 / Qt6 on Ubuntu 22.04)
-#   qml6format  (Qt6 on Ubuntu 24.04+)
-#   qmlformat6  (some Fedora/Arch packaging)
-QML_FMT=""
-for candidate in qmlformat qml6format qmlformat6; do
-  if command -v "$candidate" &>/dev/null; then
-    QML_FMT="$candidate"
-    break
-  fi
-done
+# EN: Syntax-checks every QML file with the Qt 6 `qmlformat`.
+#     Locally a missing formatter is a warning; in CI (CI=true) it is an error,
+#     so the check can never pass by silently doing nothing.
+# PT-BR: Valida a sintaxe de todos os arquivos QML com o `qmlformat` do Qt 6.
+#     Localmente, a falta do formatador é um aviso; no CI (CI=true) é um erro,
+#     para que o check nunca passe sem ter feito nada.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-if [[ -z "$QML_FMT" ]]; then
-  echo "WARNING: no QML formatter found (tried: qmlformat, qml6format, qmlformat6)." >&2
-  echo "         Install qt6-declarative-dev-tools or qml6-tools to enable QML syntax checks." >&2
+if ! QML_FMT="$("$here/lib/qt6-tool.sh" qmlformat)"; then
+  echo "WARNING: Qt 6 qmlformat not found." >&2
+  echo "         Arch: qt6-declarative · Debian/Ubuntu: qt6-declarative-dev-tools" >&2
+  if [[ "${CI:-}" == "true" ]]; then
+    echo "ERROR: QML validation is mandatory in CI." >&2
+    exit 1
+  fi
   echo "         Skipping QML validation."
   exit 0
 fi
 
-mapfile -t qml_files < <(find . -type f -name "*.qml" | sort)
+mapfile -t qml_files < <(find . -type f -name "*.qml" -not -path "./node_modules/*" -not -path "./.git/*" | sort)
 
 if [[ ${#qml_files[@]} -eq 0 ]]; then
   echo "No QML files found."
@@ -31,4 +31,4 @@ for file in "${qml_files[@]}"; do
   "$QML_FMT" "$file" >/dev/null
 done
 
-echo "QML syntax validation passed for ${#qml_files[@]} file(s) (via $QML_FMT)."
+echo "QML syntax validation passed for ${#qml_files[@]} file(s) (via $QML_FMT, $("$QML_FMT" --version))."

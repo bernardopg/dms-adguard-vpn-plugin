@@ -9,10 +9,23 @@ import path from "node:path";
 import vm from "node:vm";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(path.join(here, "..", "AdGuardVpnParsers.js"), "utf8")
-    .replace(/^\.pragma library\s*$/m, "");
+// EN: `scripts/run-tests.mjs` points this at the coverage-instrumented copy.
+// PT-BR: `scripts/run-tests.mjs` aponta isto para a cópia instrumentada.
+const sourcePath = process.env.ADGUARD_PARSERS_SOURCE || path.join(here, "..", "AdGuardVpnParsers.js");
+const source = readFileSync(sourcePath, "utf8")
+    .replace(/^\.(?:pragma|import)\b.*$/gm, "");
 
-const sandbox = {};
+const sandbox = {
+    Cov__: {
+        seen: new Set(),
+        hit(id) {
+            if (!this.seen.has(id)) {
+                this.seen.add(id);
+                console.log(`@@COV ${id}`);
+            }
+        }
+    }
+};
 vm.createContext(sandbox);
 vm.runInContext(source, sandbox);
 
@@ -327,6 +340,49 @@ test("locations output: empty input is not a failure", () => {
     const r = P.parseLocationsOutput("");
     eq(r.locations.length, 0, "count");
     eq(r.parseFailed, false, "parseFailed");
+});
+
+// ---------------------------------------------------------------------------
+// Edge cases / Casos de borda
+// ---------------------------------------------------------------------------
+
+test("location target: empty input resolves to an empty target", () => {
+    eq(P.resolveLocationTarget("   ", []), "", "blank");
+    eq(P.resolveLocationTarget(null, null), "", "null input and list");
+});
+
+test("config: lines without a separator are ignored", () => {
+    const r = P.parseConfigOutput("Some banner without separator\nMode: SOCKS", {});
+    eq(r.currentMode, "SOCKS", "mode still parsed");
+});
+
+test("location line: blank line yields null", () => {
+    eq(P.parseLocationLine("   "), null, "blank");
+    eq(P.parseLocationLine(null), null, "null");
+});
+
+test("location line: fallback with dash separator and trailing iso", () => {
+    const r = P.parseLocationLine("Brazil - Sao Paulo (BR)");
+    eq(r.iso, "BR", "iso");
+    eq(r.country, "Brazil", "country");
+    eq(r.city, "Sao Paulo", "city");
+    eq(r.ping, -1, "ping");
+    eq(r.label, "Sao Paulo, Brazil (BR)", "label");
+});
+
+test("location line: fallback with city only", () => {
+    const r = P.parseLocationLine("Tokyo (JP) 301ms");
+    eq(r.iso, "JP", "iso");
+    eq(r.country, "", "country");
+    eq(r.city, "Tokyo", "city");
+    eq(r.ping, 301, "ping");
+    eq(r.label, "Tokyo (JP)", "label without country");
+});
+
+test("location line: fallback with iso only uses the iso as city", () => {
+    const r = P.parseLocationLine("(JP)");
+    eq(r.iso, "JP", "iso");
+    eq(r.city, "JP", "city");
 });
 
 // ---------------------------------------------------------------------------

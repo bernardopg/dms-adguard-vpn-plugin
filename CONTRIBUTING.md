@@ -18,9 +18,8 @@ dms ipc plugins reload adguardVPplugin
 dms ipc plugins status adguardVPplugin
 
 # 3. Run quality checks before committing
-node scripts/check-i18n-keys.mjs   # i18n key parity
-bash scripts/lint-markdown.sh       # Markdown lint
-bash scripts/validate-qml.sh        # QML syntax validation
+npm ci --ignore-scripts   # once
+npm run check             # i18n, Markdown, QML, shell lint, tests + coverage gate
 ```
 
 ---
@@ -89,9 +88,8 @@ dms ipc plugins reload adguardVPplugin
 dms ipc plugins status adguardVPplugin
 
 # 3. Rode os checks antes do commit
-node scripts/check-i18n-keys.mjs
-bash scripts/lint-markdown.sh
-bash scripts/validate-qml.sh
+npm ci --ignore-scripts   # uma vez
+npm run check             # i18n, Markdown, QML, lint de shell, testes + gate de cobertura
 ```
 
 ### Fluxo de desenvolvimento
