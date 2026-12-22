@@ -9,6 +9,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Fixed
+
+- The widget no longer uses the deprecated `DankTextField` shim: the three text fields are `DTextField` from `qs.DCommon.Widgets` (#8).
+- Settings sliders use `startIcon` instead of the deprecated `leftIcon` alias of `SliderSetting`.
+- Action buttons are always tab stops. `activeFocusOnTab` was bound to the enabled state, so Qt rejected the change and logged a warning whenever a focused button disabled itself while its own command ran.
+- "Could not open the tunnel log" (exit 45) reported a debug line as the log path when a terminal failed to open first: `DBG:` diagnostics are now separated from the path and the manual command by prefix, not by position.
+- The connect preflight and the log opener now honour their own `$HOME` fallback (passwd lookup) for the control socket and the primary log path; the path was expanded too early for the fallback to apply.
+- `scripts/adguardvpn-dms-control` accepts non-ASCII locations such as `São Paulo` in the C locale (the usual locale under `sudo`). The check now rejects control characters (`[:cntrl:]`) instead of everything the current locale calls non-printable. Reinstall the helper to pick this up.
+- `scripts/validate-qml.sh` always uses the Qt 6 `qmlformat`. On systems that also ship Qt 5 it silently picked the Qt 5 binary; in CI a missing formatter is now an error instead of a skipped check.
+
+### Added
+
+- Test suite for the whole plugin, run by `npm test` and in CI: Qt Quick Test suites for the Service, the Widget (end to end, driven through the UI), the settings screen and the i18n singleton, plus shell tests for the connect preflight, the tunnel-log opener and the systemd helper. See [docs/TESTING.md](./docs/TESTING.md).
+- Coverage gate: the tests run on an instrumented copy of the QML/JS sources and every function, signal handler, binding block and control-flow block must be hit.
+- `scripts/check-dms-api.mjs` and a CI job that check the DankMaterialShell API the plugin depends on against the minimum supported and the latest DMS release, weekly and on every change.
+- The i18n check now also fails on keys the QML sources use but `en.js` lacks, on unused keys, and on inline fallbacks that differ from `en.js`.
+- ShellCheck lint for the shipped shell scripts.
+
+### Changed
+
+- Tooling: Node.js 26 LTS and npm 12 in CI (`.node-version`, `packageManager`), `actions/checkout` v7.0.1, `actions/setup-node` v7.2.0, KaTeX override raised to 0.19, Dependabot now also updates GitHub Actions.
+- Removed 8 translation keys that no code used from all 22 locales (172 keys each).
+
 ## [1.7.0] - 2026-11-26
 
 ### Changed

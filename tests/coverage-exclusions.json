@@ -1,0 +1,22 @@
+[
+  {
+    "file": "AdGuardVpnParsers.js",
+    "text": "} else if (parts.length === 1) {",
+    "reason": "Defensive branch: leading/trailing separators are trimmed before the split, so a text that still contains a comma always yields two or more parts."
+  },
+  {
+    "file": "AdGuardVpnParsers.js",
+    "text": "} else if (dashedParts.length === 1) {",
+    "reason": "Defensive branch: same as the comma case — a text that still contains ' - ' after trimming always splits into two or more parts."
+  },
+  {
+    "file": "AdGuardVpnI18n.qml",
+    "text": "} catch (error) {",
+    "reason": "Defensive catch: Qt.locale() does not throw in any supported Qt 6 release; kept so a broken host locale can never stop the plugin from loading."
+  },
+  {
+    "file": "AdGuardVpnWidget.qml",
+    "text": "} catch (error) {",
+    "reason": "Defensive catch: Date.toLocaleTimeString() with a Qt locale does not throw; kept so an unexpected locale can never break the popout."
+  }
+]

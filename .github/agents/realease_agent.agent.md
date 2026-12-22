@@ -30,9 +30,8 @@ You are the release agent for **adguardVPplugin** for DankMaterialShell.
 Stop if any check fails and report the error:
 
 ```bash
-node scripts/check-i18n-keys.mjs
-bash scripts/lint-markdown.sh
-bash scripts/validate-qml.sh
+npm run check
+npm run check:dms-api
 ```
 
 ### 4 — Confirm before commit and publish
@@ -133,9 +132,8 @@ Use o template abaixo, preenchido com base no changelog gerado:
 Execute os três scripts em sequência. Se qualquer um falhar, **pare**, reporte o erro ao usuário e aguarde instrução antes de continuar:
 
 ```bash
-node scripts/check-i18n-keys.mjs
-bash scripts/lint-markdown.sh
-bash scripts/validate-qml.sh
+npm run check
+npm run check:dms-api
 ```
 
 ### 6 — Confirmar diff antes de commitar

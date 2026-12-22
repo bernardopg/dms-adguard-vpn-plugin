@@ -1,4 +1,4 @@
-# Dependabot configuration for the quality dev-dependency tree.
+# Dependabot configuration for the quality dev-dependency tree and the CI actions.
 # EN: Group all npm security updates into a single PR so transitive fixes
 #     (e.g. js-yaml, brace-expansion) land together instead of one-by-one.
 # PT-BR: Agrupa todas as atualizações de segurança do npm num único PR para
@@ -27,3 +27,20 @@ updates:
         update-types:
           - minor
           - patch
+
+  # EN: Keep the SHA-pinned GitHub Actions current (one grouped PR).
+  # PT-BR: Mantém atualizadas as GitHub Actions fixadas por SHA (um PR agrupado).
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(ci)
+    labels:
+      - dependencies
+    groups:
+      actions:
+        patterns:
+          - "*"

@@ -1,13 +1,26 @@
 {
   "name": "dms-adguard-vpn-plugin-quality",
   "private": true,
+  "packageManager": "npm@12.2.3",
+  "engines": {
+    "node": ">=24.15.0",
+    "npm": ">=11"
+  },
   "scripts": {
-    "check": "node scripts/check-i18n-keys.mjs && node scripts/test-parsers.mjs && bash scripts/lint-markdown.sh && bash scripts/validate-qml.sh"
+    "test": "node scripts/run-tests.mjs",
+    "test:parsers": "node scripts/test-parsers.mjs",
+    "test:shell": "node scripts/test-shell.mjs",
+    "lint:i18n": "node scripts/check-i18n-keys.mjs",
+    "lint:markdown": "bash scripts/lint-markdown.sh",
+    "lint:qml": "bash scripts/validate-qml.sh",
+    "lint:shell": "bash scripts/lint-shell.sh",
+    "check:dms-api": "node scripts/check-dms-api.mjs",
+    "check": "npm run lint:i18n && npm run lint:markdown && npm run lint:qml && npm run lint:shell && npm test"
   },
   "devDependencies": {
     "markdownlint-cli": "0.50.1"
   },
   "overrides": {
-    "katex": "^0.18.2"
+    "katex": "^0.19.1"
   }
 }

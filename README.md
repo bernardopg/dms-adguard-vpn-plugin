@@ -10,7 +10,8 @@
   <img src="https://img.shields.io/badge/version-1.7.0-e8924a" alt="Version 1.7.0" />
   <img src="https://img.shields.io/badge/DankMaterialShell-%E2%89%A5%202.0.0-5a6a8a" alt="DMS >= 2.0.0" />
   <img src="https://img.shields.io/badge/i18n-22%20locales-3b82f6" alt="22 locales" />
-  <img src="https://img.shields.io/badge/parser%20tests-31%20passing-2ea44f" alt="31 parser tests" />
+  <img src="https://img.shields.io/badge/tests-parsers%20%C2%B7%20QML%20%C2%B7%20shell-2ea44f" alt="Parser, QML and shell tests" />
+  <img src="https://img.shields.io/badge/coverage-100%25%20of%20probes-2ea44f" alt="100% of coverage probes" />
   <img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT License" />
 </p>
 
@@ -34,7 +35,7 @@
 | **Diagnostics**       | Last command log, tunnel log viewer, login-required banner with copyable command          |
 | **Accessibility**     | Full keyboard navigation (Tab + Enter/Space) with visible focus and Accessible roles      |
 | **Multilingual**      | 22 fully translated languages (EN, PT-BR + 20 additional locales)                         |
-| **Tested parsers**    | ANSI-safe, multi-format CLI parsing covered by 31 unit tests in CI                        |
+| **Tested end to end** | Parsers, Service, Widget, Settings, i18n and shell scripts tested in CI, coverage-gated   |
 
 ---
 
@@ -159,13 +160,22 @@ adguardVPplugin/
 │   ├── ms_MY.js                # Malay
 │   └── README.md               # Translation guide
 ├── scripts/
-│   ├── check-i18n-keys.mjs     # i18n key parity checker
+│   ├── run-tests.mjs           # All tests + coverage gate (npm test)
 │   ├── test-parsers.mjs        # Parser unit tests (status/license/config/locations)
+│   ├── test-shell.mjs          # Shell tests (preflight, log opener, systemd helper)
+│   ├── check-i18n-keys.mjs     # i18n parity + keys used by the QML sources
+│   ├── check-dms-api.mjs       # DMS API the plugin depends on vs. a real DMS tree
 │   ├── lint-markdown.sh        # Markdown linter
-│   └── validate-qml.sh         # QML syntax validator
+│   ├── lint-shell.sh           # ShellCheck
+│   ├── validate-qml.sh         # QML syntax validator (Qt 6 qmlformat)
+│   └── adguardvpn-dms-control  # Optional systemd lifecycle helper
+├── tests/
+│   ├── qml/                    # Qt Quick Test suites (Service, Widget, Settings, I18n)
+│   └── mocks/                  # Test doubles of the DMS QML modules
 ├── docs/
 │   ├── ARCHITECTURE.md         # Component design & data flow
 │   ├── COMMANDS.md             # CLI command mapping
+│   ├── TESTING.md              # Test layers, coverage gate, how to add a test
 │   ├── RELEASE_CHECKLIST.md    # Release process
 │   └── releases/               # Per-version release notes
 ├── CHANGELOG.md
@@ -253,11 +263,13 @@ dms ipc plugins reload adguardVPplugin
 Quality checks before committing:
 
 ```bash
-node scripts/check-i18n-keys.mjs   # i18n key parity
-node scripts/test-parsers.mjs      # parser unit tests
-bash scripts/lint-markdown.sh       # markdown lint
-bash scripts/validate-qml.sh       # QML syntax
+npm ci --ignore-scripts   # once: pinned lint tooling
+npm run check             # everything CI runs: i18n, Markdown, QML, shell lint, tests + coverage
+npm test                  # tests + coverage gate only
+npm run check:dms-api     # test doubles vs. the running DankMaterialShell
 ```
+
+Requires Node.js >= 24.15 and the Qt 6 declarative tools (`qmlformat`, `qmltestrunner`). See [docs/TESTING.md](./docs/TESTING.md).
 
 ---
 
@@ -318,7 +330,7 @@ Submit to the [DMS Plugin Registry](https://github.com/AvengeMedia/dms-plugin-re
 | **Diagnóstico** | Último comando, visualizador do log do túnel e banner de login com comando copiável |
 | **Acessibilidade** | Navegação completa por teclado (Tab + Enter/Espaço) com foco visível e roles Accessible |
 | **Multilíngue** | 22 idiomas totalmente traduzidos (EN, PT-BR + 20 locales adicionais) |
-| **Parsers testados** | Remoção de ANSI e parsing multi-formato cobertos por 31 testes unitários no CI |
+| **Testado de ponta a ponta** | Parsers, Service, Widget, Settings, i18n e scripts shell testados no CI com gate de cobertura |
 
 ### Requisitos
 
@@ -421,11 +433,13 @@ dms ipc plugins reload adguardVPplugin
 Checks antes de commitar:
 
 ```bash
-node scripts/check-i18n-keys.mjs
-node scripts/test-parsers.mjs
-bash scripts/lint-markdown.sh
-bash scripts/validate-qml.sh
+npm ci --ignore-scripts   # uma vez: ferramentas de lint fixadas
+npm run check             # tudo que o CI roda: i18n, Markdown, QML, lint de shell, testes + cobertura
+npm test                  # só testes + gate de cobertura
+npm run check:dms-api     # dublês de teste vs. o DankMaterialShell em execução
 ```
+
+Requer Node.js >= 24.15 e as ferramentas declarativas do Qt 6 (`qmlformat`, `qmltestrunner`). Veja [docs/TESTING.md](./docs/TESTING.md).
 
 ### Licença
 

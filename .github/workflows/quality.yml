@@ -5,68 +5,149 @@ on:
   push:
     branches:
       - main
+  # EN: Weekly run so a new DankMaterialShell release that breaks the plugin
+  #     is noticed even when nothing changes here.
+  # PT-BR: Execução semanal para que uma nova versão do DankMaterialShell que
+  #        quebre o plugin seja notada mesmo sem mudanças por aqui.
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NPM_VERSION: "12.2.3"
+
 jobs:
   quality:
-    name: Quality docs/i18n/QML
+    name: Lint + tests + coverage
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "20"
+          node-version-file: .node-version
           cache: npm
+
+      - name: Pin npm / Fixar npm
+        run: npm install --global "npm@${NPM_VERSION}"
 
       - name: Install pinned quality dependencies
         run: npm ci --ignore-scripts
 
-      - name: Install Qt tools
+      # EN: qt6-declarative-dev-tools ships qmlformat and qmltestrunner; the
+      #     qml6-module-* packages are the QML imports the tests need.
+      #     The checks below fail (never skip) when a tool is missing.
+      # PT-BR: qt6-declarative-dev-tools traz qmlformat e qmltestrunner; os
+      #        pacotes qml6-module-* são os imports QML usados pelos testes.
+      #        Os checks abaixo falham (nunca pulam) se faltar ferramenta.
+      - name: Install Qt 6 tools, dash and ShellCheck
         run: |
           sudo apt-get update
-          # EN: Try every known package that ships a QML formatter across distros.
-          # PT-BR: Tenta cada pacote conhecido que fornece um formatador QML.
-          # EN: Never fail the step; the validation script handles missing binaries gracefully.
-          # PT-BR: Não falha esta etapa; o script trata binários ausentes como aviso.
-          for pkg in qt6-declarative-dev-tools qml6-tools qml6format qmlformat; do
-            sudo apt-get install -y "$pkg" 2>/dev/null && break || true
-          done
-          echo "QML formatter search:"
-          command -v qmlformat  2>/dev/null && echo "  found: qmlformat"  || true
-          command -v qml6format 2>/dev/null && echo "  found: qml6format" || true
-          command -v qmlformat6 2>/dev/null && echo "  found: qmlformat6" || true
-
-      - name: Lint Markdown / Validar Markdown
-        run: bash scripts/lint-markdown.sh
+          sudo apt-get install -y --no-install-recommends \
+            qt6-declarative-dev-tools \
+            qml6-module-qtquick \
+            qml6-module-qtquick-layouts \
+            qml6-module-qtquick-window \
+            qml6-module-qtqml-workerscript \
+            qml6-module-qttest \
+            dash shellcheck
+          bash scripts/lib/qt6-tool.sh qmlformat
+          bash scripts/lib/qt6-tool.sh qmltestrunner
 
       - name: Check i18n keys / Validar chaves i18n
-        run: node scripts/check-i18n-keys.mjs
+        run: npm run lint:i18n
 
-      - name: Run parser tests / Rodar testes dos parsers
-        run: node scripts/test-parsers.mjs
+      - name: Lint Markdown / Validar Markdown
+        run: npm run lint:markdown
 
       - name: Validate QML syntax / Validar sintaxe QML
-        run: bash scripts/validate-qml.sh
+        run: npm run lint:qml
+
+      - name: Lint shell scripts / Validar scripts shell
+        run: npm run lint:shell
+
+      - name: Tests + coverage gate / Testes + gate de cobertura
+        run: npm test
+
+  dms-api:
+    name: DMS API (${{ matrix.dms }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # EN: `minimum` = the lower bound of `requires_dms` in plugin.json.
+        # PT-BR: `minimum` = limite inferior de `requires_dms` no plugin.json.
+        dms: [minimum, latest]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Resolve DankMaterialShell tag
+        id: dms
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ matrix.dms }}
+        run: |
+          if [ "$TARGET" = "minimum" ]; then
+            tag="v$(node -p 'require("./plugin.json").requires_dms.match(/\d+\.\d+\.\d+/)[0]')"
+          else
+            tag="$(gh api repos/AvengeMedia/DankMaterialShell/releases/latest --jq .tag_name)"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "DankMaterialShell $tag"
+
+      - name: Fetch DankMaterialShell sources
+        env:
+          TAG: ${{ steps.dms.outputs.tag }}
+        run: |
+          git clone --quiet --depth 1 --branch "$TAG" \
+            --recurse-submodules --shallow-submodules \
+            https://github.com/AvengeMedia/DankMaterialShell "$RUNNER_TEMP/dms"
+
+      - name: Check the DMS API the plugin depends on
+        run: node scripts/check-dms-api.mjs "$RUNNER_TEMP/dms/quickshell"
 
   audit:
     name: Dependency audit / Auditoria de dependências
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "20"
+          node-version-file: .node-version
           cache: npm
+
+      - name: Pin npm / Fixar npm
+        run: npm install --global "npm@${NPM_VERSION}"
 
       # EN: Surface (don't block) high/critical advisories — Dependabot opens the fix PRs.
       #     Remove `continue-on-error` to turn this into a hard gate.

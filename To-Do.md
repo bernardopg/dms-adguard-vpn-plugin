@@ -9,7 +9,6 @@
 
 - [ ] **Confirmação/feedback de favoritos** — toast leve ou animação na estrela ao favoritar.
 - [ ] **Copiar diagnóstico** — botão "copiar" no bloco Command output / last command.
-- [ ] **Limpar 8 chaves i18n órfãs** — `summary.account`, `summary.mode_protocol_channel`, `summary.cli_last_sync`, `summary.last_command`, `summary.last_command_none`, `summary.last_command_output`, `section.quick_actions`, `locations.top_last_update` definidas em `en.js`/locales mas não usadas. (`action.favorite`/`action.unfavorite` foram reusadas como `Accessible.name` da estrela em 2026-06-11.)
 - [ ] **Completar traduções dos locales estendidos** — 106-116 chaves em fallback EN por locale (saída do `check-i18n-keys.mjs`). Priorizar es_ES/fr_FR/de_DE.
 - [ ] **Gerar lista de idiomas das Settings a partir de array** — `AdGuardVpnSettings.qml:92-191`: 23 opções hardcoded; gerar via `options: AdGuardVpnI18n.availableLocales.map(...)` e centralizar no I18n singleton.
 - [ ] **Backoff/regulagem do `licenseRefresh`** — watchdog de 45s ok, mas considerar pular refresh de license quando popout fechado (telemetria desnecessária).
@@ -23,7 +22,6 @@
 
 ## P3 — Infra
 
-- [ ] **CI: instalar formatador QML de forma determinística** — o loop `for pkg in ...` no `quality.yml` instala "o primeiro que der"; fixar `qt6-declarative-dev-tools` (Ubuntu 24.04) e falhar com mensagem clara se ausente, em vez de validação silenciosamente parcial.
 - [ ] **Adicionar `qmllint` real ao validate-qml.sh** se disponível (sintaxe + warnings de binding), não só formatador.
 
 ---

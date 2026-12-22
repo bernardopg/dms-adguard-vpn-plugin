@@ -1,0 +1,6 @@
+module qs.DCommon.Widgets
+StyledText 1.0 StyledText.qml
+StyledRect 1.0 StyledRect.qml
+DIcon 1.0 DIcon.qml
+DFlickable 1.0 DFlickable.qml
+DTextField 1.0 DTextField.qml
