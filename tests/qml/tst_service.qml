@@ -35,13 +35,22 @@ TestCase {
 
     // Tests assert on English strings: pin the language so the suite does not
     // depend on the locale of the machine running it.
-    function start(settings) {
+    // By default the Service is started as if a pill were on screen, without
+    // the catch-up refresh a real surface triggers; `idle` starts it unwatched.
+    function start(settings, idle) {
         PluginService.seed(pluginId, Object.assign({
             languageOverride: "en_US"
         }, settings || {}));
         PluginService.pluginDataChanged(pluginId);
         service = createTemporaryObject(serviceComponent, testCase);
         verify(service !== null, "service created");
+        if (!idle) {
+            service.liveSurfaces = ({
+                    pill: true
+                });
+            service.liveSurfaceCount = 1;
+            service.applyPolling();
+        }
         return service;
     }
 
@@ -131,7 +140,7 @@ TestCase {
             favoriteLocationTargets: ["br", " Lisbon,  Portugal ", "BR", "", "x".repeat(121)]
         });
         compare(service.adguardBinary, "/opt/adguard/adguardvpn-cli");
-        compare(service.refreshIntervalSec, 3);
+        compare(service.refreshIntervalSec, 5, "below the minimum: clamped");
         compare(service.locationsCount, 100);
         compare(service.connectStrategy, "location");
         compare(service.defaultLocation, "Lisbon");
@@ -506,6 +515,80 @@ TestCase {
         cli.clearLog();
         service.refreshAll(true);
         compare(cli.count("locations"), 1);
+    }
+
+    function test_nothing_visible_pauses_metadata_and_slows_status() {
+        start({}, true);
+        compare(service.liveSurfaceCount, 0);
+        verify(statusTimer().running, "status keeps running: it is the recovery and reconnect signal");
+        compare(statusTimer().interval, 30000, "but slowly");
+        verify(!metadataTimer().running, "nobody to show config or license to");
+        verify(!locationsTimer().running);
+
+        // First surface right after a read: normal cadence, nothing to catch up.
+        cli.clearLog();
+        service.setSurfaceLive("pill", true);
+        compare(service.liveSurfaceCount, 1);
+        compare(statusTimer().interval, 8000);
+        verify(metadataTimer().running);
+        verify(locationsTimer().running);
+        compare(cli.log, [], "data is fresh: an auto-hiding bar must not spawn a read on every reveal");
+
+        // First surface after a while: one catch-up read, without the location list.
+        service.setSurfaceLive("pill", false);
+        service.lastRefreshMs = Date.now() - 60000;
+        service.setSurfaceLive("pill", true);
+        compare(cli.log, ["status", "config", "license"]);
+
+        // More surfaces, or the same one again, change nothing.
+        cli.clearLog();
+        service.setSurfaceLive("pill", true);
+        service.setSurfaceLive("popout", true);
+        compare(service.liveSurfaceCount, 2);
+        compare(cli.log, []);
+
+        service.setSurfaceLive("pill", false);
+        service.setSurfaceLive("unknown", false);
+        compare(service.liveSurfaceCount, 1);
+        verify(metadataTimer().running, "still one surface on screen");
+
+        service.setSurfaceLive("popout", false);
+        compare(service.liveSurfaceCount, 0);
+        verify(!metadataTimer().running);
+        verify(!locationsTimer().running);
+        compare(statusTimer().interval, 30000);
+    }
+
+    function test_auto_reconnect_keeps_the_status_cadence_while_idle() {
+        start({
+            autoReconnectOnDrop: true
+        }, true);
+        compare(statusTimer().interval, 8000, "a dropped tunnel must be noticed quickly");
+        verify(!metadataTimer().running);
+
+        PluginService.savePluginData(pluginId, "autoReconnectOnDrop", false);
+        compare(statusTimer().interval, 30000);
+    }
+
+    function test_actions_resume_polling_according_to_visibility() {
+        start({}, true);
+        service.connectFastest();
+        tryCompare(service, "isConnected", true);
+        compare(service.pollingSuspended, false);
+        verify(statusTimer().running);
+        verify(!metadataTimer().running, "an action does not turn idle polling back on");
+
+        // A surface appearing in the middle of an action waits for it.
+        cli.hold.disconnect = true;
+        service.disconnect();
+        cli.clearLog();
+        service.setSurfaceLive("pill", true);
+        compare(cli.log, [], "no catch-up read while a command is running");
+        verify(!metadataTimer().running, "still suspended");
+        delete cli.hold.disconnect;
+        Proc.complete(Proc.pending()[0], "VPN disconnected", 0);
+        verify(metadataTimer().running);
+        verify(locationsTimer().running);
     }
 
     function test_polling_timers_drive_refreshes() {
@@ -1063,7 +1146,7 @@ TestCase {
 
         service.copyToClipboard("adguardvpn-cli login");
         compare(cli.clipboard, "adguardvpn-cli login");
-        compare(cli.lastCommand("copy").slice(0, 2), ["sh", "-c"]);
+        compare(cli.lastCommand("copy"), ["dms", "cl", "copy", "adguardvpn-cli login"], "the shell's clipboard command, no wl-copy/xclip");
         compare(ToastService.last().details, "Copied: adguardvpn-cli login");
 
         cli.clipboardExitCode = 1;

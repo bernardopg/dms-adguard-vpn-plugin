@@ -18,6 +18,18 @@ QtObject {
     readonly property color success: "#22c55e"
 
     readonly property int cornerRadius: 12
+    readonly property int cornerRadiusL: 16
+    readonly property real buttonHeightM: 56
+    readonly property real buttonHeightS: 40
+    readonly property real buttonHeightXS: 32
+    readonly property real buttonHeightXXS: 28
+    readonly property real iconButtonSize: 40
+    readonly property real iconSize: 24
+    readonly property real iconSizeMedium: 20
+    readonly property real iconSizeSmall: 16
+    readonly property int fontSizeXLarge: 20
+    readonly property int spacingXXS: 2
+    readonly property string monoFontFamily: "monospace"
     readonly property int fontSizeSmall: 12
     readonly property int fontSizeMedium: 14
     readonly property int fontSizeLarge: 16
@@ -26,6 +38,10 @@ QtObject {
     readonly property int spacingM: 12
     readonly property int spacingL: 16
     readonly property int spacingXL: 24
+
+    function fullRadius(width, height) {
+        return Math.min(width, height) / 2;
+    }
 
     function withAlpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, a);

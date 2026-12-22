@@ -150,7 +150,7 @@ All settings are configurable through the DMS plugin settings screen.
 | Setting                 | Type   | Default          | Description                                                                                                                                                                                                            |
 |-------------------------|--------|:----------------:|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `adguardBinary`         | string | `adguardvpn-cli` | CLI binary name or absolute path                                                                                                                                                                                       |
-| `refreshIntervalSec`    | int    |       `8`        | Status polling interval (3–120 s)                                                                                                                                                                                      |
+| `refreshIntervalSec`    | int    |       `8`        | Status polling interval (5–120 s)                                                                                                                                                                                      |
 | `locationsCount`        | int    |       `20`       | How many locations to fetch (5–100)                                                                                                                                                                                    |
 | `connectStrategy`       | enum   |    `fastest`     | Default connect behavior: `fastest` or `location`                                                                                                                                                                      |
 | `defaultLocation`       | string |        —         | Preferred location (city, country, or ISO code)                                                                                                                                                                        |
@@ -468,7 +468,7 @@ Todas as configurações ficam na tela de settings do plugin no DMS.
 | Configuração | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `adguardBinary` | string | `adguardvpn-cli` | Nome do binário ou caminho absoluto do CLI |
-| `refreshIntervalSec` | int | `8` | Intervalo de polling de status (3–120 s) |
+| `refreshIntervalSec` | int | `8` | Intervalo de polling de status (5–120 s) |
 | `locationsCount` | int | `20` | Quantidade de localizações carregadas (5–100) |
 | `connectStrategy` | enum | `fastest` | Estratégia padrão: `fastest` ou `location` |
 | `defaultLocation` | string | — | Localização preferida: cidade, país ou ISO |

@@ -23,8 +23,9 @@ Item {
     readonly property bool hasPopout: popoutContent !== null
     readonly property int iconSize: 20
     readonly property int textSize: 13
-    // Readonly in DMS (derived from the host surface); writable here so a
-    // test can hide the bar.
+    // Readonly in DMS, derived from the host surface (hidden surface,
+    // monitors powered off, visibility condition); writable here so a test
+    // can play the host.
     property bool surfaceLive: true
     property var pillRightClickAction: null
 

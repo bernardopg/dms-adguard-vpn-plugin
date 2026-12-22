@@ -9,6 +9,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Changed
+
+- **Polling follows visibility.** Config, license and location polls only run while a pill, tile or the popout is live; with none of them the status poll slows to 30 s (it keeps the configured cadence when auto-reconnect is on). A surface that comes back after a while triggers one catch-up read.
+- Minimum status refresh interval raised from 3 s to 5 s; a stored lower value is clamped.
+- Copying uses the shell's own clipboard command (`dms cl copy`) instead of `wl-copy` / `xclip`.
+- Popout and settings sizes, radii and icon sizes come from Theme tokens (`buttonHeight*`, `iconSize*`, `iconButtonSize`, `cornerRadiusL`, `fullRadius()`), and the login command uses `Theme.monoFontFamily`. Text fields use the shell's default field height.
+
 ## [2.0.0] - 2026-12-22
 
 ### Fixed
