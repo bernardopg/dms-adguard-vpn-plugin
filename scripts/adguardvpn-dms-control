@@ -67,10 +67,16 @@ case "$1" in
             *) usage ;;
         esac
         [ "$#" -le 3 ] || usage
-        # EN: Reject empty/non-printable locations before they reach the unit.
-        # PT-BR: Rejeita localizações vazias/não imprimíveis antes da unit.
+        # EN: Reject empty locations and control characters before they reach
+        #     the unit. `[:cntrl:]` (not `![:print:]`) keeps this independent
+        #     of the locale: under sudo the helper often runs in the C locale,
+        #     where every non-ASCII byte of "São Paulo" is "not printable".
+        # PT-BR: Rejeita localizações vazias e caracteres de controle antes da
+        #     unit. `[:cntrl:]` (e não `![:print:]`) torna isto independente do
+        #     locale: sob sudo o helper costuma rodar no locale C, em que todo
+        #     byte não-ASCII de "São Paulo" é "não imprimível".
         case "$2" in
-            ''|*[![:print:]]*)
+            ''|*[[:cntrl:]]*)
                 echo "invalid location" >&2
                 exit 64
                 ;;

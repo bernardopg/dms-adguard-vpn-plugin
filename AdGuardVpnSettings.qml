@@ -221,7 +221,7 @@ PluginSettings {
         minimum: 3
         maximum: 120
         unit: root.t("settings.unit.sec", "sec")
-        leftIcon: "timer"
+        startIcon: "timer"
     }
 
     SliderSetting {
@@ -232,7 +232,7 @@ PluginSettings {
         minimum: 5
         maximum: 100
         unit: root.t("settings.unit.items", "items")
-        leftIcon: "public"
+        startIcon: "public"
     }
 
     StyledText {

@@ -181,7 +181,10 @@ PluginComponent {
 
         signal triggered
 
-        activeFocusOnTab: actionEnabled
+        // Always a tab stop: binding this to `actionEnabled` made Qt reject the
+        // change (and log a warning) whenever a focused button disabled itself,
+        // which is exactly what happens while its own command is running.
+        activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: label
         Accessible.description: description
@@ -1340,7 +1343,7 @@ PluginComponent {
 
                                                     activeFocusOnTab: true
                                                     Accessible.role: Accessible.Button
-                                                    Accessible.name: locationCard.favorite ? root.t("action.unfavorite", "Remove favorite") : root.t("action.favorite", "Favorite")
+                                                    Accessible.name: locationCard.favorite ? root.t("action.unfavorite", "Unfavorite") : root.t("action.favorite", "Favorite")
                                                     Accessible.onPressAction: AdGuardVpnService.toggleFavoriteLocation(locationCard.locationItem)
                                                     Keys.onReturnPressed: AdGuardVpnService.toggleFavoriteLocation(locationCard.locationItem)
                                                     Keys.onEnterPressed: AdGuardVpnService.toggleFavoriteLocation(locationCard.locationItem)
