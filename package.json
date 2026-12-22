@@ -15,7 +15,9 @@
     "lint:qml": "bash scripts/validate-qml.sh",
     "lint:shell": "bash scripts/lint-shell.sh",
     "check:dms-api": "node scripts/check-dms-api.mjs",
-    "check": "npm run lint:i18n && npm run lint:markdown && npm run lint:qml && npm run lint:shell && npm test"
+    "check": "npm run check:release && npm run lint:i18n && npm run lint:markdown && npm run lint:qml && npm run lint:shell && npm test",
+    "check:release": "node scripts/check-release.mjs",
+    "lint:workflows": "actionlint"
   },
   "devDependencies": {
     "markdownlint-cli": "0.50.1"

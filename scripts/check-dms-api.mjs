@@ -6,7 +6,8 @@
 //       2. every member a double declares exists on the real type;
 //       3. every singleton member the plugin sources reference (Theme.x,
 //          PluginService.x, ...) exists on the real singleton — a typo there
-//          would otherwise just evaluate to `undefined` at runtime.
+//          would otherwise just evaluate to `undefined` at runtime;
+//       4. plugin.json is valid for the manifest schema that DMS version ships.
 // PT-BR: Confere a superfície de API do DankMaterialShell da qual o plugin
 //     depende contra uma árvore de fontes real do DMS. Os testes QML rodam
 //     sobre dublês dos tipos do DMS (tests/mocks); este script é o que mantém
@@ -127,6 +128,53 @@ for (const singleton of singletons) {
             errors.push(`${singleton}.${member} is used by the plugin but missing from the test double`);
         }
     }
+}
+
+// 4: plugin.json against the manifest schema shipped by that DMS version ----
+const schemaFile = path.join(shellDir, "PLUGINS", "plugin-schema.json");
+if (existsSync(schemaFile)) {
+    const schema = JSON.parse(readFileSync(schemaFile, "utf8"));
+    const manifest = JSON.parse(readFileSync(path.join(root, "plugin.json"), "utf8"));
+    const typeOf = value => (Array.isArray(value) ? "array" : typeof value);
+    for (const field of schema.required || []) {
+        if (manifest[field] === undefined) {
+            errors.push(`plugin.json: required field "${field}" is missing`);
+        }
+    }
+    for (const [field, value] of Object.entries(manifest)) {
+        const rule = (schema.properties || {})[field];
+        if (!rule) {
+            continue;
+        }
+        checkedMembers += 1;
+        if (rule.type && typeOf(value) !== rule.type) {
+            errors.push(`plugin.json: "${field}" must be ${rule.type}, got ${typeOf(value)}`);
+            continue;
+        }
+        if (rule.enum && !rule.enum.includes(value)) {
+            errors.push(`plugin.json: "${field}" must be one of ${rule.enum.join(", ")}, got ${value}`);
+        }
+        if (rule.pattern && typeof value === "string" && !new RegExp(rule.pattern).test(value)) {
+            errors.push(`plugin.json: "${field}" does not match ${rule.pattern}`);
+        }
+        if (rule.type === "array") {
+            if (rule.minItems && value.length < rule.minItems) {
+                errors.push(`plugin.json: "${field}" needs at least ${rule.minItems} item(s)`);
+            }
+            for (const item of value) {
+                if (rule.items?.enum && !rule.items.enum.includes(item)) {
+                    errors.push(`plugin.json: "${field}" has an unknown value "${item}" (allowed: ${rule.items.enum.join(", ")})`);
+                }
+            }
+        }
+    }
+    for (const file of [manifest.component, manifest.settings]) {
+        if (file && !existsSync(path.join(root, file))) {
+            errors.push(`plugin.json: file ${file} does not exist`);
+        }
+    }
+} else {
+    errors.push(`manifest schema not found in the DMS tree: ${schemaFile}`);
 }
 
 const versionFile = path.join(shellDir, "VERSION");

@@ -37,12 +37,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - **Right click on the bar pill** connects / disconnects with the default strategy, without opening the popout.
 - Test suite for the whole plugin, run by `npm test` and in CI: Qt Quick Test suites for the Service, the Widget (end to end, driven through the UI), the settings screen and the i18n singleton, plus shell tests for the connect preflight, the tunnel-log opener and the systemd helper. See [docs/TESTING.md](./docs/TESTING.md).
 - Coverage gate: the tests run on an instrumented copy of the QML/JS sources and every function, signal handler, binding block and control-flow block must be hit.
+- **Release workflow.** Pushing a `vX.Y.Z` tag verifies that the tag, `plugin.json`, the CHANGELOG section and the release notes agree, runs the whole Quality pipeline on the tagged commit and then creates the GitHub release from `docs/releases/vX.Y.Z.md`.
+- `scripts/check-release.mjs` (version consistency, also run on every change) and manifest validation against the schema shipped by DankMaterialShell.
+- New screenshots (English UI, 2x): popout, bar pill states, Control Center tile and settings, under `docs/screenshots/`.
 - `scripts/check-dms-api.mjs` and a CI job that check the DankMaterialShell API the plugin depends on against the minimum supported and the latest DMS release, weekly and on every change.
 - The i18n check now also fails on keys the QML sources use but `en.js` lacks, on unused keys, and on inline fallbacks that differ from `en.js`.
 - ShellCheck lint for the shipped shell scripts.
 
 ### Changed
 
+- CI is one gated pipeline: `lint` runs first, `test` and the DMS API checks only start after it passes, and a single `Quality gate` status summarizes everything. Workflows run with no default permissions, no dependency cache, verified downloads, a blocking `npm audit` (signatures and high/critical advisories), dependency review on pull requests, and are themselves linted (actionlint) and security-audited (zizmor).
 - Tooling: Node.js 26 LTS and npm 12 in CI (`.node-version`, `packageManager`), `actions/checkout` v7.0.1, `actions/setup-node` v7.2.0, KaTeX override raised to 0.19, Dependabot now also updates GitHub Actions.
 - README: install through `dms plugins install`, plugin path corrected to `~/.config/dms/plugins`, usage table for pill / Control Center / keyboard, registry and documentation links updated to the `duxlabs-dev` organization.
 - Removed 8 translation keys that no code used from all 22 locales (173 keys each, with the new `hero.connected_hint`).

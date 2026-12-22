@@ -1,3 +1,19 @@
+# Quality pipeline.
+#
+#   lint ──┬── test ──────┐
+#          ├── dms-api ───┼── gate   (the single required status check)
+#   audit ─┤              │
+#   dependency-review ────┘
+#
+# EN: `lint` is cheap and runs first; the jobs that need a Qt toolchain or a
+#     DankMaterialShell checkout only start once it passes. `gate` collapses
+#     every result into one status, so branch protection needs a single entry.
+#     The release workflow calls this file (`workflow_call`) before publishing.
+# PT-BR: `lint` é barato e roda primeiro; os jobs que precisam do toolchain Qt
+#     ou de um checkout do DankMaterialShell só começam depois que ele passa.
+#     `gate` reduz todos os resultados a um status, então a proteção de branch
+#     precisa de uma única entrada. O workflow de release chama este arquivo
+#     (`workflow_call`) antes de publicar.
 name: Quality
 
 on:
@@ -5,29 +21,40 @@ on:
   push:
     branches:
       - main
-  # EN: Weekly run so a new DankMaterialShell release that breaks the plugin
-  #     is noticed even when nothing changes here.
-  # PT-BR: Execução semanal para que uma nova versão do DankMaterialShell que
-  #        quebre o plugin seja notada mesmo sem mudanças por aqui.
+  # EN: Weekly, so a new DankMaterialShell release that breaks the plugin (or a
+  #     new advisory) is noticed even when nothing changes here.
+  # PT-BR: Semanal, para que uma nova versão do DankMaterialShell que quebre o
+  #        plugin (ou um novo alerta) seja notada mesmo sem mudanças por aqui.
   schedule:
     - cron: "17 6 * * 1"
   workflow_dispatch:
+  workflow_call:
 
-permissions:
-  contents: read
+# Least privilege: nothing by default, each job asks for what it reads.
+permissions: {}
 
 concurrency:
-  group: quality-${{ github.ref }}
-  cancel-in-progress: true
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   NPM_VERSION: "12.2.3"
+  ACTIONLINT_VERSION: "1.7.12"
+  ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+  ZIZMOR_VERSION: "1.33.1"
+  DMS_REPOSITORY: "duxlabs-dev/dux-shell"
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  quality:
-    name: Lint + tests + coverage
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    permissions:
+      contents: read # checkout
 
     steps:
       - name: Checkout
@@ -39,21 +66,71 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-          cache: npm
+          package-manager-cache: false
 
       - name: Pin npm / Fixar npm
-        run: npm install --global "npm@${NPM_VERSION}"
+        run: npm install --global "npm@${NPM_VERSION}" # zizmor: ignore[adhoc-packages] exact version, matches packageManager
 
-      - name: Install pinned quality dependencies
+      - name: Install pinned lint dependencies
         run: npm ci --ignore-scripts
 
+      - name: Release metadata / Metadados de versão
+        run: npm run check:release
+
+      - name: i18n keys / Chaves i18n
+        run: npm run lint:i18n
+
+      - name: Markdown
+        run: npm run lint:markdown
+
+      - name: Shell scripts (ShellCheck)
+        run: npm run lint:shell
+
+      # EN: Downloaded by version and verified by checksum, not `latest`.
+      # PT-BR: Baixado por versão e verificado por checksum, não `latest`.
+      - name: Workflows (actionlint)
+        run: |
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${archive}"
+          echo "${ACTIONLINT_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar --extract --gzip --file "$RUNNER_TEMP/$archive" --directory "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
+
+      # EN: Static security audit of the workflows themselves (permissions,
+      #     injection, unpinned actions, cache poisoning).
+      # PT-BR: Auditoria estática de segurança dos próprios workflows
+      #        (permissões, injeção, actions sem pin, envenenamento de cache).
+      - name: Workflows security (zizmor)
+        run: pipx run --spec "zizmor==${ZIZMOR_VERSION}" zizmor --pedantic --offline .github/workflows # zizmor: ignore[adhoc-packages] exact version
+
+  test:
+    name: Tests + coverage
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # checkout
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
       # EN: qt6-declarative-dev-tools ships qmlformat and qmltestrunner; the
-      #     qml6-module-* packages are the QML imports the tests need.
-      #     The checks below fail (never skip) when a tool is missing.
+      #     qml6-module-* packages are the QML imports the tests need. The
+      #     last two lines fail the step (never skip) when a tool is missing.
       # PT-BR: qt6-declarative-dev-tools traz qmlformat e qmltestrunner; os
-      #        pacotes qml6-module-* são os imports QML usados pelos testes.
-      #        Os checks abaixo falham (nunca pulam) se faltar ferramenta.
-      - name: Install Qt 6 tools, dash and ShellCheck
+      #        pacotes qml6-module-* são os imports QML usados pelos testes. As
+      #        duas últimas linhas falham o passo (nunca pulam) se faltar algo.
+      - name: Install Qt 6 tools and dash
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -63,29 +140,23 @@ jobs:
             qml6-module-qtquick-window \
             qml6-module-qtqml-workerscript \
             qml6-module-qttest \
-            dash shellcheck
+            dash
           bash scripts/lib/qt6-tool.sh qmlformat
           bash scripts/lib/qt6-tool.sh qmltestrunner
 
-      - name: Check i18n keys / Validar chaves i18n
-        run: npm run lint:i18n
-
-      - name: Lint Markdown / Validar Markdown
-        run: npm run lint:markdown
-
-      - name: Validate QML syntax / Validar sintaxe QML
-        run: npm run lint:qml
-
-      - name: Lint shell scripts / Validar scripts shell
-        run: npm run lint:shell
+      - name: QML syntax / Sintaxe QML
+        run: bash scripts/validate-qml.sh
 
       - name: Tests + coverage gate / Testes + gate de cobertura
-        run: npm test
+        run: node scripts/run-tests.mjs
 
   dms-api:
     name: DMS API (${{ matrix.dms }})
+    needs: lint
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read # checkout
     strategy:
       fail-fast: false
       matrix:
@@ -103,6 +174,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
+          package-manager-cache: false
 
       - name: Resolve DankMaterialShell tag
         id: dms
@@ -113,10 +185,15 @@ jobs:
           if [ "$TARGET" = "minimum" ]; then
             tag="v$(node -p 'require("./plugin.json").requires_dms.match(/\d+\.\d+\.\d+/)[0]')"
           else
-            tag="$(gh api repos/duxlabs-dev/dux-shell/releases/latest --jq .tag_name)"
+            tag="$(gh api "repos/${DMS_REPOSITORY}/releases/latest" --jq .tag_name)"
+          fi
+          # The tag ends up in a git command line: accept version tags only.
+          if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::unexpected DankMaterialShell tag: $tag"
+            exit 1
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "DankMaterialShell $tag"
+          echo "DankMaterialShell $tag" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Fetch DankMaterialShell sources
         env:
@@ -124,15 +201,17 @@ jobs:
         run: |
           git clone --quiet --depth 1 --branch "$TAG" \
             --recurse-submodules --shallow-submodules \
-            https://github.com/duxlabs-dev/dux-shell "$RUNNER_TEMP/dms"
+            "https://github.com/${DMS_REPOSITORY}" "$RUNNER_TEMP/dms"
 
-      - name: Check the DMS API the plugin depends on
+      - name: Check the DMS API and manifest schema
         run: node scripts/check-dms-api.mjs "$RUNNER_TEMP/dms/quickshell"
 
   audit:
-    name: Dependency audit / Auditoria de dependências
+    name: Dependency audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read # checkout
 
     steps:
       - name: Checkout
@@ -144,15 +223,65 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-          cache: npm
+          package-manager-cache: false
 
       - name: Pin npm / Fixar npm
-        run: npm install --global "npm@${NPM_VERSION}"
+        run: npm install --global "npm@${NPM_VERSION}" # zizmor: ignore[adhoc-packages] exact version, matches packageManager
 
-      # EN: Surface (don't block) high/critical advisories — Dependabot opens the fix PRs.
-      #     Remove `continue-on-error` to turn this into a hard gate.
-      # PT-BR: Sinaliza (sem bloquear) alertas alto/críticos — o Dependabot abre os PRs de correção.
-      #        Remova `continue-on-error` para tornar isto num bloqueio obrigatório.
-      - name: Audit dependencies / Auditar dependências
-        continue-on-error: true
+      # EN: The lockfile must be in sync and its signatures valid; high and
+      #     critical advisories block (Dependabot opens the fix PR).
+      # PT-BR: O lockfile precisa estar em sincronia e com assinaturas válidas;
+      #        alertas altos e críticos bloqueiam (o Dependabot abre o PR).
+      - name: Install from the lockfile
+        run: npm ci --ignore-scripts
+
+      - name: Registry signatures / Assinaturas do registro
+        run: npm audit signatures
+
+      - name: Advisories / Alertas
         run: npm audit --audit-level=high
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # checkout
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: never
+
+  gate:
+    name: Quality gate
+    if: always()
+    needs: [lint, test, dms-api, audit, dependency-review]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+
+    steps:
+      # EN: A skipped job is fine (dependency-review outside pull requests);
+      #     a failed or cancelled one is not.
+      # PT-BR: Job pulado é aceitável (dependency-review fora de pull request);
+      #        job com falha ou cancelado não é.
+      - name: Every job passed or was skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ] && [ "$result" != "skipped" ]; then
+              echo "::error::a required job ended as '$result'"
+              exit 1
+            fi
+          done

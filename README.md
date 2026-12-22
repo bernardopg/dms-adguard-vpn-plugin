@@ -18,8 +18,29 @@
 > Control, monitor, and configure **AdGuard VPN** from the bar and the Control Center of DankMaterialShell (Dux Modular Shell) — no terminal needed. **Language / Idioma:** English is the primary documentation language. A Portuguese (Brazil) version is provided below for the same user-facing guidance.
 
 <p align="center">
-  <img src="./docs/screenshot.png" alt="AdGuard VPN plugin popout — connected hero with account, quick actions, and locations list with search, favorites, and one-tap connect" width="1000" />
+  <img src="./docs/screenshot.png" alt="AdGuard VPN plugin popout: connected status with account and quick actions, ranked locations with search and favorites, and runtime configuration" width="1000" />
 </p>
+
+<details>
+<summary><strong>More screenshots</strong></summary>
+
+| Bar pill: off, running, connected |
+| --- |
+| <img src="./docs/screenshots/bar-pill.png" alt="Bar pill in three states: off, command running, connected to Sao Paulo" width="900" /> |
+
+| Control Center tile |
+| --- |
+| <img src="./docs/screenshots/control-center.png" alt="Control Center with the AdGuard VPN tile active" width="520" /> |
+
+| Popout: disconnected, connecting, connected |
+| --- |
+| <img src="./docs/screenshots/popout-states.png" alt="Popout in three states: disconnected, running the Fastest action, connected" width="900" /> |
+
+| Settings |
+| --- |
+| <img src="./docs/screenshots/settings.png" alt="Plugin settings: interface, runtime, connection behavior, automation and advanced groups" width="900" /> |
+
+</details>
 
 ---
 
