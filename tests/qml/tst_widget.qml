@@ -230,10 +230,13 @@ Item {
             const verticalIcon = widget.verticalPillItem.children[0];
 
             compare(icon.name, "shield");
-            compare(icon.color, Theme.surfaceVariantText);
+            compare(icon.color, Theme.widgetIconColor, "idle icon uses the bar's widget colour");
             compare(icon.size, widget.iconSize);
             compare(label.text, "Off");
             compare(label.visible, true);
+            compare(label.color, Theme.widgetTextColor);
+            compare(label.font.pixelSize, widget.textSize, "text follows the bar's font scale");
+            compare(label.lineCount, 1);
             compare(verticalIcon.name, "shield");
 
             cli.connected = true;
@@ -272,6 +275,7 @@ Item {
             compare(widget.heroTitle, "adguardvpn-cli unavailable");
             compare(widget.heroSupportingText, "sh: adguardvpn-cli: command not found");
             compare(widget.popoutItem.detailsText, "adguardvpn-cli not available");
+            compare(chips().filter(text => /^(Plan|Mode|Protocol|Update channel)/.test(text)), [], "no default config values shown as if they were real");
             AdGuardVpnService.lastError = "";
             compare(widget.heroSupportingText, "Check the CLI path and session state in settings.");
 
@@ -459,6 +463,54 @@ Item {
             settle();
             compare(widget.heroError, "");
             compare(all(item => item.text === "Successfully connected to SAO PAULO" && item.maximumLineCount === 4)[0].color, Theme.surfaceText);
+        }
+
+        function test_pill_icon_spins_only_while_visible_and_stops_upright() {
+            open();
+            const icon = widget.horizontalPillItem.children[0];
+            compare(icon.spinning, false);
+
+            cli.hold.prepare = true;
+            click(button("speed"));
+            compare(icon.spinning, true);
+            widget.surfaceLive = false;
+            compare(icon.spinning, false, "no animation work for a hidden bar");
+            widget.surfaceLive = true;
+            compare(icon.spinning, true);
+
+            icon.rotation = 137;
+            delete cli.hold.prepare;
+            Proc.complete(Proc.pending()[0], "clean", 0);
+            settle();
+            compare(icon.spinning, false);
+            compare(icon.rotation, 0, "the icon is not left tilted");
+        }
+
+        function test_right_click_and_control_center_tile_toggle_the_connection() {
+            open();
+            compare(widget.ccWidgetPrimaryText, "AdGuard VPN");
+            compare(widget.ccWidgetSecondaryText, "Disconnected");
+            compare(widget.ccWidgetIcon, "shield");
+            compare(widget.ccWidgetIsActive, false);
+
+            widget.pillRightClickAction();
+            settle();
+            compare(cli.count("connect"), 1);
+            compare(widget.ccWidgetIsActive, true);
+            compare(widget.ccWidgetIcon, "shield_lock");
+            compare(widget.ccWidgetSecondaryText, "Connected (Sao Paulo)");
+
+            widget.ccWidgetToggled();
+            settle();
+            compare(cli.count("disconnect"), 1);
+            compare(widget.ccWidgetIsActive, false);
+
+            widget.ccWidgetToggled();
+            settle();
+            widget.pillRightClickAction();
+            settle();
+            compare(cli.count("connect"), 2);
+            compare(cli.count("disconnect"), 2);
         }
 
         function test_running_command_has_a_readable_label() {

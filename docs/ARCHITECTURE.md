@@ -127,7 +127,8 @@ The location parser tries **five column-splitting strategies** in order: multi-s
 
 ## Widget Responsibilities
 
-- **Bar pill:** icon (shield states) + optional location text.
+- **Bar pill:** icon (shield states) + optional location text, sized and coloured by the bar (`iconSize`, `textSize`, `Theme.widgetIconColor` / `Theme.widgetTextColor`). Right click toggles the connection (`pillRightClickAction`).
+- **Control Center tile:** `ccWidget*` properties mirror the pill state; toggling the tile calls `toggleConnection()`.
 - **Popout sections:**
   - Status card (connection state, account, last sync, diagnostics)
   - Quick actions (connect/disconnect, fastest, refresh, open log)

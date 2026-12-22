@@ -113,7 +113,7 @@ jobs:
           if [ "$TARGET" = "minimum" ]; then
             tag="v$(node -p 'require("./plugin.json").requires_dms.match(/\d+\.\d+\.\d+/)[0]')"
           else
-            tag="$(gh api repos/AvengeMedia/DankMaterialShell/releases/latest --jq .tag_name)"
+            tag="$(gh api repos/duxlabs-dev/dux-shell/releases/latest --jq .tag_name)"
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "DankMaterialShell $tag"
@@ -124,7 +124,7 @@ jobs:
         run: |
           git clone --quiet --depth 1 --branch "$TAG" \
             --recurse-submodules --shallow-submodules \
-            https://github.com/AvengeMedia/DankMaterialShell "$RUNNER_TEMP/dms"
+            https://github.com/duxlabs-dev/dux-shell "$RUNNER_TEMP/dms"
 
       - name: Check the DMS API the plugin depends on
         run: node scripts/check-dms-api.mjs "$RUNNER_TEMP/dms/quickshell"

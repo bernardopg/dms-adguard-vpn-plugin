@@ -1,11 +1,11 @@
 {
   "id": "adguardVPplugin",
   "name": "AdGuard VPN",
-  "description": "Control, configure, and monitor adguardvpn-cli directly from DankBar",
+  "description": "Control, configure, and monitor adguardvpn-cli from the bar and the Control Center",
   "version": "1.7.0",
   "author": "Bernardo Gomes",
   "type": "widget",
-  "capabilities": ["vpn", "network", "dankbar-widget"],
+  "capabilities": ["vpn", "network", "dankbar-widget", "control-center"],
   "component": "./AdGuardVpnWidget.qml",
   "settings": "./AdGuardVpnSettings.qml",
   "icon": "shield_lock",

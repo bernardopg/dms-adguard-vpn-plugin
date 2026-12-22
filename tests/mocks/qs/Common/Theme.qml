@@ -11,6 +11,8 @@ QtObject {
     readonly property color surfaceContainerHigh: "#273244"
     readonly property color surfaceContainerHighest: "#334155"
     readonly property color outlineVariant: "#475569"
+    readonly property color widgetIconColor: "#cbd5e1"
+    readonly property color widgetTextColor: "#f1f5f9"
     readonly property color warning: "#f59e0b"
     readonly property color error: "#ef4444"
     readonly property color success: "#22c55e"

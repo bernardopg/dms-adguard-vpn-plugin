@@ -83,7 +83,7 @@ PluginComponent {
         if (AdGuardVpnService.isConnected) {
             return Theme.primary;
         }
-        return Theme.surfaceVariantText;
+        return Theme.widgetIconColor;
     }
 
     readonly property string barText: {
@@ -630,31 +630,52 @@ PluginComponent {
         return Math.max(1, Math.min(root.popoutMaxHeight, screenHeight - reserved));
     }
 
+    // Bar pill.  Sizes and colours come from the bar (`iconSize`, `textSize`,
+    // the Theme widget colours) so the pill follows the user's bar scale, widget
+    // colour and interface style like the first-party widgets do.
+    component StatusIcon: DIcon {
+        id: statusIcon
+
+        // Spin only while the host surface is actually visible.
+        property bool live: true
+        readonly property bool spinning: AdGuardVpnService.commandRunning && live
+
+        name: root.barIconName
+        size: root.iconSize
+        color: root.barIconColor
+
+        RotationAnimator on rotation {
+            running: statusIcon.spinning
+            from: 0
+            to: 360
+            loops: Animation.Infinite
+            duration: 1100
+            // Never leave the icon tilted where the animation happened to stop.
+            onRunningChanged: {
+                if (!running) {
+                    statusIcon.rotation = 0;
+                }
+            }
+        }
+    }
+
     horizontalBarPill: Component {
         Row {
-            spacing: Theme.spacingS
+            spacing: Theme.spacingXS
 
-            DIcon {
-                name: root.barIconName
-                size: root.iconSize
-                color: root.barIconColor
+            StatusIcon {
+                live: root.surfaceLive
                 anchors.verticalCenter: parent.verticalCenter
-
-                RotationAnimator on rotation {
-                    running: AdGuardVpnService.commandRunning
-                    from: 0
-                    to: 360
-                    loops: Animation.Infinite
-                    duration: 1100
-                }
             }
 
             StyledText {
                 visible: root.showLocationInBar
                 text: root.barText
-                color: Theme.surfaceText
-                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.widgetTextColor
+                font.pixelSize: root.textSize
                 width: Math.min(implicitWidth, 140)
+                wrapMode: Text.NoWrap
+                maximumLineCount: 1
                 elide: Text.ElideRight
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -665,22 +686,22 @@ PluginComponent {
         Column {
             spacing: Theme.spacingXS
 
-            DIcon {
-                name: root.barIconName
-                size: root.iconSize
-                color: root.barIconColor
+            StatusIcon {
+                live: root.surfaceLive
                 anchors.horizontalCenter: parent.horizontalCenter
-
-                RotationAnimator on rotation {
-                    running: AdGuardVpnService.commandRunning
-                    from: 0
-                    to: 360
-                    loops: Animation.Infinite
-                    duration: 1100
-                }
             }
         }
     }
+
+    // Right click on the pill: connect / disconnect without opening the popout.
+    pillRightClickAction: () => AdGuardVpnService.toggleConnection()
+
+    // Control Center tile: same state and the same toggle as the pill.
+    ccWidgetIcon: root.barIconName
+    ccWidgetPrimaryText: root.t("app.title", "AdGuard VPN")
+    ccWidgetSecondaryText: root.statusLine
+    ccWidgetIsActive: AdGuardVpnService.isConnected
+    onCcWidgetToggled: AdGuardVpnService.toggleConnection()
 
     popoutContent: Component {
         PopoutComponent {
@@ -688,7 +709,6 @@ PluginComponent {
 
             headerText: root.t("app.title", "AdGuard VPN")
             detailsText: root.statusLine
-            showCloseButton: true
 
             Item {
                 width: parent.width
@@ -773,19 +793,10 @@ PluginComponent {
                                         border.width: 1
                                         border.color: Theme.withAlpha(root.heroAccent, 0.28)
 
-                                        DIcon {
+                                        StatusIcon {
                                             anchors.centerIn: parent
-                                            name: root.barIconName
                                             size: 22
                                             color: root.heroAccent
-
-                                            RotationAnimator on rotation {
-                                                running: AdGuardVpnService.commandRunning
-                                                from: 0
-                                                to: 360
-                                                loops: Animation.Infinite
-                                                duration: 1100
-                                            }
                                         }
                                     }
 
@@ -934,6 +945,8 @@ PluginComponent {
                                 }
 
                                 Flow {
+                                    // Without the CLI these would only show defaults.
+                                    visible: AdGuardVpnService.cliAvailable
                                     width: parent.width
                                     spacing: Theme.spacingS
 

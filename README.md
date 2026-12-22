@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT License" />
 </p>
 
-> Control, monitor, and configure **AdGuard VPN** directly from your DankBar — no terminal needed. **Language / Idioma:** English is the primary documentation language. A Portuguese (Brazil) version is provided below for the same user-facing guidance.
+> Control, monitor, and configure **AdGuard VPN** from the bar and the Control Center of DankMaterialShell (Dux Modular Shell) — no terminal needed. **Language / Idioma:** English is the primary documentation language. A Portuguese (Brazil) version is provided below for the same user-facing guidance.
 
 <p align="center">
   <img src="./docs/screenshot.png" alt="AdGuard VPN plugin popout — connected hero with account, quick actions, and locations list with search, favorites, and one-tap connect" width="1000" />
@@ -29,6 +29,7 @@
 | --------------------- | ----------------------------------------------------------------------------------------- |
 | **Live monitoring**   | Real-time status, account info, tunnel interface, SOCKS endpoint, and ranked locations    |
 | **One-click actions** | Connect / Disconnect / Fastest / Location quick-connect — Enter in the field connects too |
+| **Shell integration** | Bar pill (right click toggles the VPN) and Control Center tile, following your bar theme  |
 | **Runtime config**    | Mode (TUN / SOCKS), Protocol (Auto / HTTP2 / QUIC), Update channel, DNS upstream          |
 | **Location tools**    | Search & filter, city/country quick-connect, favorites pinned on top, "show more" paging  |
 | **Resilience**        | Auto-connect on startup, auto-reconnect with 3-step backoff, connect preflight checks     |
@@ -50,6 +51,43 @@
 ---
 
 ## 🚀 Installation
+
+### 1. Install the plugin
+
+From the plugin registry (recommended):
+
+```bash
+dms plugins install adguardVPplugin
+```
+
+Or clone it manually:
+
+```bash
+git clone https://github.com/bernardopg/dms-adguard-vpn-plugin.git \
+  ~/.config/dms/plugins/adguardVPplugin
+```
+
+### 2. Enable it
+
+Open **Settings → Plugins** and switch **AdGuard VPN** on, or run:
+
+```bash
+dms ipc plugins enable adguardVPplugin
+```
+
+### 3. Add it to the shell
+
+- **Bar:** open **Settings → Bar**, edit the widget layout and add **AdGuard VPN** to a section.
+- **Control Center (optional):** open the Control Center, enter edit mode and add the **AdGuard VPN** tile.
+
+### 4. Use it
+
+| Where | Action | Result |
+| --- | --- | --- |
+| Bar pill | Left click | Opens the popout (status, locations, configuration) |
+| Bar pill | Right click | Connects / disconnects with your default strategy |
+| Control Center tile | Click the icon | Connects / disconnects |
+| Popout | `Tab`, `Enter`, `Space` | Every button, location row and favorite star works from the keyboard |
 
 ### Optional systemd-managed tunnel
 
@@ -81,24 +119,6 @@ action fail silently.
 > already active and `/var/lib/adguardvpn-dms/location` already matches the
 > requested target; `--force` restores the unconditional behaviour for
 > deliberately re-picking a server.
-
-### 1. Clone into DMS plugins directory
-
-```bash
-git clone https://github.com/bernardopg/dms-adguard-vpn-plugin.git \
-  ~/.config/DankMaterialShell/plugins/adguardVPplugin
-```
-
-### 2. Reload & enable
-
-```bash
-dms ipc plugins reload adguardVPplugin
-dms ipc plugins enable adguardVPplugin
-```
-
-### 3. Add to DankBar
-
-Open **DMS Settings → Widgets** and add **AdGuard VPN** to your bar.
 
 ---
 
@@ -238,6 +258,28 @@ adguardvpn-cli login
 </details>
 
 <details>
+<summary><strong>"Multiple default routes are active" when connecting in TUN mode</strong></summary>
+
+Two network interfaces hold a default route with the same metric (for example
+Ethernet and Wi-Fi). Disconnect one of them, or, if the check is a false
+positive on your setup, enable **Settings → Advanced → Bypass Multi-Route Check**.
+
+</details>
+
+<details>
+<summary><strong>Connect does nothing with the systemd helper enabled</strong></summary>
+
+The plugin calls the helper with `sudo -n`, so it fails instead of prompting.
+Check that the sudoers rule covers the exact path and that the helper is the
+current version:
+
+```bash
+sudo -n /usr/local/sbin/adguardvpn-dms-control status
+```
+
+</details>
+
+<details>
 <summary><strong>Plugin not loading</strong></summary>
 
 ```bash
@@ -251,7 +293,7 @@ dms ipc plugins reload  adguardVPplugin
 
 ## 💻 Development
 
-Follow the [DMS plugin development guide](https://danklinux.com/docs/dankmaterialshell/plugin-development).
+Follow the [DMS plugin development guide](https://duxlabs.dev/docs/dankmaterialshell/plugin-development).
 
 Recommended loop:
 
@@ -304,7 +346,7 @@ git tag vX.Y.Z
 git push origin main --tags
 ```
 
-Submit to the [DMS Plugin Registry](https://github.com/AvengeMedia/dms-plugin-registry).
+The plugin is listed in the [DMS plugin registry](https://plugins.duxlabs.dev/); update its entry in [duxlabs-dev/dux-plugin-registry](https://github.com/duxlabs-dev/dux-plugin-registry) when the manifest metadata changes.
 
 ---
 
@@ -316,13 +358,14 @@ Submit to the [DMS Plugin Registry](https://github.com/AvengeMedia/dms-plugin-re
 
 ## Português (Brasil)
 
-> Controle, monitore e configure o **AdGuard VPN** diretamente pela DankBar — sem precisar abrir o terminal.
+> Controle, monitore e configure o **AdGuard VPN** pela barra e pela Central de Controle do DankMaterialShell (Dux Modular Shell) — sem precisar abrir o terminal.
 
 ### Recursos
 
 | Categoria | O que você recebe |
 | --- | --- |
 | **Monitoramento ao vivo** | Status, conta, interface do túnel, endpoint SOCKS e localizações ranqueadas em tempo real |
+| **Integração com o shell** | Pill na barra (clique direito liga/desliga a VPN) e tile na Central de Controle, seguindo o tema da sua barra |
 | **Ações em um clique** | Conectar / Desconectar / Mais rápida / Conectar por localização — Enter no campo também conecta |
 | **Configuração em runtime** | Modo (TUN / SOCKS), Protocolo (Auto / HTTP2 / QUIC), canal de atualização e DNS upstream |
 | **Ferramentas de localização** | Busca, filtro, favoritos fixados no topo e paginação "mostrar mais" |
@@ -342,15 +385,30 @@ Submit to the [DMS Plugin Registry](https://github.com/AvengeMedia/dms-plugin-re
 
 ### Instalação
 
-```bash
-git clone https://github.com/bernardopg/dms-adguard-vpn-plugin.git \
-  ~/.config/DankMaterialShell/plugins/adguardVPplugin
+Pelo registro de plugins (recomendado):
 
-dms ipc plugins reload adguardVPplugin
-dms ipc plugins enable adguardVPplugin
+```bash
+dms plugins install adguardVPplugin
 ```
 
-Depois, abra **DMS Settings → Widgets** e adicione **AdGuard VPN** à barra.
+Ou clone manualmente:
+
+```bash
+git clone https://github.com/bernardopg/dms-adguard-vpn-plugin.git \
+  ~/.config/dms/plugins/adguardVPplugin
+```
+
+Ative em **Configurações → Plugins** (ou `dms ipc plugins enable adguardVPplugin`). Depois:
+
+- **Barra:** em **Configurações → Barra**, edite o layout de widgets e adicione **AdGuard VPN** a uma seção.
+- **Central de Controle (opcional):** abra a Central de Controle, entre no modo de edição e adicione o tile **AdGuard VPN**.
+
+| Onde | Ação | Resultado |
+| --- | --- | --- |
+| Pill da barra | Clique esquerdo | Abre o popout (status, localizações, configuração) |
+| Pill da barra | Clique direito | Conecta / desconecta com a estratégia padrão |
+| Tile da Central de Controle | Clique no ícone | Conecta / desconecta |
+| Popout | `Tab`, `Enter`, `Espaço` | Todo botão, linha de localização e estrela de favorito funciona pelo teclado |
 
 #### Túnel gerenciado por systemd (opcional)
 
@@ -421,6 +479,8 @@ adguardvpn-cli --version
 ```
 
 Se usa caminho customizado, atualize `adguardBinary` nas configurações. Para problemas de sessão, rode `adguardvpn-cli login`. Para erros de localização, atualize a lista no widget e prefira o rótulo visível `cidade, país`; use ISO quando quiser deixar o CLI escolher dentro do país.
+
+Se aparecer "Múltiplas rotas padrão ativas" ao conectar em TUN, duas interfaces têm rota padrão com a mesma métrica (por exemplo Ethernet e Wi-Fi): desconecte uma delas ou, se for falso positivo, ative **Configurações → Avançado → Ignorar Verificação de Múltiplas Rotas**. Com o helper systemd ativo, se conectar não fizer nada, confira a regra do sudoers com `sudo -n /usr/local/sbin/adguardvpn-dms-control status`.
 
 ### Desenvolvimento
 

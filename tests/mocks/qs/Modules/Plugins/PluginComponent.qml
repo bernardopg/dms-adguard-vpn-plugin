@@ -22,6 +22,18 @@ Item {
     property real popoutHeight: 0
     readonly property bool hasPopout: popoutContent !== null
     readonly property int iconSize: 20
+    readonly property int textSize: 13
+    // Readonly in DMS (derived from the host surface); writable here so a
+    // test can hide the bar.
+    property bool surfaceLive: true
+    property var pillRightClickAction: null
+
+    property string ccWidgetIcon: ""
+    property string ccWidgetPrimaryText: ""
+    property string ccWidgetSecondaryText: ""
+    property bool ccWidgetIsActive: false
+
+    signal ccWidgetToggled
 
     property bool showHorizontalPill: false // test-only
     property bool showVerticalPill: false // test-only

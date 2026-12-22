@@ -59,7 +59,7 @@ git push origin main --tags
 
 ## 6. Publish
 
-- [ ] Open/update the registry submission PR at [AvengeMedia/dms-plugin-registry](https://github.com/AvengeMedia/dms-plugin-registry) with the new version.
+- [ ] Open/update the registry submission PR at [duxlabs-dev/dux-plugin-registry](https://github.com/duxlabs-dev/dux-plugin-registry) with the new version.
 - [ ] Confirm the registry CI validates the updated `plugin.json`.
 
 ---
@@ -115,5 +115,5 @@ git push origin main --tags
 
 ### 6. Publicação
 
-- [ ] Abra ou atualize o PR de submissão no registro [AvengeMedia/dms-plugin-registry](https://github.com/AvengeMedia/dms-plugin-registry).
+- [ ] Abra ou atualize o PR de submissão no registro [duxlabs-dev/dux-plugin-registry](https://github.com/duxlabs-dev/dux-plugin-registry).
 - [ ] Confirme que o CI do registro valida o `plugin.json` atualizado.
