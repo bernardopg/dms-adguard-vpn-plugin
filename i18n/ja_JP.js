@@ -81,17 +81,10 @@ var translations = ({
     "popout.details.cli_unavailable": "adguardvpn-cli は利用できません",
     "summary.connected_to": "{location} に接続中",
     "summary.location_unknown": "ロケーション不明",
-    "summary.account": "アカウント: {value}",
     "summary.not_logged": "未ログイン",
     "summary.plan_devices": "プラン: {plan}  •  デバイス: {devices}",
     "summary.renewal": "更新日: {date}",
-    "summary.mode_protocol_channel": "モード: {mode}  •  プロトコル: {protocol}  •  チャンネル: {channel}",
-    "summary.cli_last_sync": "CLI: {version}  •  最終同期: {time}",
-    "summary.last_command": "最後のコマンド: {command}  •  終了: {code}  •  時間: {time}",
-    "summary.last_command_none": "最後のコマンド: なし",
-    "summary.last_command_output": "最後の出力: {output}",
 
-    "section.quick_actions": "クイック操作",
     "section.locations": "ロケーション",
     "section.configuration": "設定",
 
@@ -110,7 +103,6 @@ var translations = ({
 
     "status.running_command": "実行中: {command}",
     "locations.placeholder": "都市、国、または ISO コード（例: Sao Paulo / BR）",
-    "locations.top_last_update": "上位 {count} 件のロケーション • 最終更新: {time}",
     "locations.search_placeholder": "都市、国、または ISO で絞り込み",
     "locations.search_label": "一覧を表示",
     "locations.destination_label": "直接の宛先",

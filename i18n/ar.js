@@ -81,17 +81,10 @@ var translations = ({
     "popout.details.cli_unavailable": "adguardvpn-cli غير متوفر",
     "summary.connected_to": "متصل بـ {location}",
     "summary.location_unknown": "موقع غير معروف",
-    "summary.account": "الحساب: {value}",
     "summary.not_logged": "غير مسجّل",
     "summary.plan_devices": "الباقة: {plan}  •  الأجهزة: {devices}",
     "summary.renewal": "التجديد: {date}",
-    "summary.mode_protocol_channel": "الوضع: {mode}  •  البروتوكول: {protocol}  •  القناة: {channel}",
-    "summary.cli_last_sync": "CLI: {version}  •  آخر مزامنة: {time}",
-    "summary.last_command": "آخر أمر: {command}  •  الخروج: {code}  •  الوقت: {time}",
-    "summary.last_command_none": "آخر أمر: لا شيء",
-    "summary.last_command_output": "آخر مخرج: {output}",
 
-    "section.quick_actions": "إجراءات سريعة",
     "section.locations": "المواقع",
     "section.configuration": "الإعداد",
 
@@ -110,7 +103,6 @@ var translations = ({
 
     "status.running_command": "قيد التشغيل: {command}",
     "locations.placeholder": "مدينة، أو دولة، أو رمز ISO (مثل ساو باولو / BR)",
-    "locations.top_last_update": "أعلى {count} مواقع • آخر تحديث: {time}",
     "locations.search_placeholder": "تصفية حسب المدينة أو الدولة أو ISO",
     "locations.search_label": "تصفح القائمة",
     "locations.destination_label": "وجهة مباشرة",

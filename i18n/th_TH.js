@@ -81,17 +81,10 @@ var translations = ({
     "popout.details.cli_unavailable": "adguardvpn-cli ไม่พร้อมใช้งาน",
     "summary.connected_to": "เชื่อมต่อไปยัง {location}",
     "summary.location_unknown": "ไม่ทราบตำแหน่ง",
-    "summary.account": "บัญชี: {value}",
     "summary.not_logged": "ยังไม่ได้เข้าสู่ระบบ",
     "summary.plan_devices": "แพลน: {plan}  •  อุปกรณ์: {devices}",
     "summary.renewal": "ต่ออายุ: {date}",
-    "summary.mode_protocol_channel": "โหมด: {mode}  •  โปรโตคอล: {protocol}  •  ช่องสัญญาณ: {channel}",
-    "summary.cli_last_sync": "CLI: {version}  •  ซิงค์ล่าสุด: {time}",
-    "summary.last_command": "คำสั่งล่าสุด: {command}  •  ออก: {code}  •  เวลา: {time}",
-    "summary.last_command_none": "คำสั่งล่าสุด: ไม่มี",
-    "summary.last_command_output": "ผลลัพธ์ล่าสุด: {output}",
 
-    "section.quick_actions": "การทำงานด่วน",
     "section.locations": "ตำแหน่ง",
     "section.configuration": "การตั้งค่า",
 
@@ -110,7 +103,6 @@ var translations = ({
 
     "status.running_command": "กำลังทำงาน: {command}",
     "locations.placeholder": "เมือง ประเทศ หรือรหัส ISO (เช่น Sao Paulo / BR)",
-    "locations.top_last_update": "ตำแหน่งยอดนิยม {count} อันดับ • อัปเดตล่าสุด: {time}",
     "locations.search_placeholder": "กรองตามเมือง ประเทศ หรือ ISO",
     "locations.search_label": "เรียกดูรายการ",
     "locations.destination_label": "ปลายทางโดยตรง",

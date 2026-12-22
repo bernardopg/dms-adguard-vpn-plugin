@@ -81,17 +81,10 @@ var translations = ({
     "popout.details.cli_unavailable": "adguardvpn-cli دستیاب نہیں",
     "summary.connected_to": "{location} سے منسلک",
     "summary.location_unknown": "مقام نامعلوم",
-    "summary.account": "اکاؤنٹ: {value}",
     "summary.not_logged": "لاگ ان نہیں",
     "summary.plan_devices": "پلان: {plan}  •  آلات: {devices}",
     "summary.renewal": "تجدید: {date}",
-    "summary.mode_protocol_channel": "موڈ: {mode}  •  پروٹوکول: {protocol}  •  چینل: {channel}",
-    "summary.cli_last_sync": "CLI: {version}  •  آخری ہم آہنگی: {time}",
-    "summary.last_command": "آخری کمانڈ: {command}  •  اخراج: {code}  •  وقت: {time}",
-    "summary.last_command_none": "آخری کمانڈ: کوئی نہیں",
-    "summary.last_command_output": "آخری آؤٹ پٹ: {output}",
 
-    "section.quick_actions": "فوری کارروائیاں",
     "section.locations": "مقامات",
     "section.configuration": "ترتیب",
 
@@ -110,7 +103,6 @@ var translations = ({
 
     "status.running_command": "چل رہا ہے: {command}",
     "locations.placeholder": "شہر، ملک، یا ISO کوڈ (مثلاً Sao Paulo / BR)",
-    "locations.top_last_update": "اوپر کے {count} مقامات • آخری اپ ڈیٹ: {time}",
     "locations.search_placeholder": "شہر، ملک، یا ISO سے فلٹر کریں",
     "locations.search_label": "فہرست براؤز کریں",
     "locations.destination_label": "براہ راست منزل",

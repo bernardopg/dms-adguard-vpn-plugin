@@ -81,17 +81,10 @@ var translations = ({
     "popout.details.cli_unavailable": "adguardvpn-cli उपलब्ध नहीं",
     "summary.connected_to": "{location} से कनेक्टेड",
     "summary.location_unknown": "लोकेशन अज्ञात",
-    "summary.account": "खाता: {value}",
     "summary.not_logged": "लॉग इन नहीं किया गया",
     "summary.plan_devices": "प्लान: {plan}  •  डिवाइस: {devices}",
     "summary.renewal": "नवीनीकरण: {date}",
-    "summary.mode_protocol_channel": "मोड: {mode}  •  प्रोटोकॉल: {protocol}  •  चैनल: {channel}",
-    "summary.cli_last_sync": "CLI: {version}  •  अंतिम सिंक: {time}",
-    "summary.last_command": "अंतिम कमांड: {command}  •  एक्ज़िट: {code}  •  समय: {time}",
-    "summary.last_command_none": "अंतिम कमांड: कोई नहीं",
-    "summary.last_command_output": "अंतिम आउटपुट: {output}",
 
-    "section.quick_actions": "त्वरित क्रियाएं",
     "section.locations": "लोकेशन",
     "section.configuration": "कॉन्फ़िगरेशन",
 
@@ -110,7 +103,6 @@ var translations = ({
 
     "status.running_command": "चल रहा है: {command}",
     "locations.placeholder": "शहर, देश, या ISO कोड (जैसे साओ पाउलो / BR)",
-    "locations.top_last_update": "शीर्ष {count} लोकेशन • अंतिम अपडेट: {time}",
     "locations.search_placeholder": "शहर, देश, या ISO से फ़िल्टर करें",
     "locations.search_label": "सूची ब्राउज़ करें",
     "locations.destination_label": "प्रत्यक्ष गंतव्य",

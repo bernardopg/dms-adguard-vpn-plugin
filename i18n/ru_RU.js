@@ -81,17 +81,10 @@ var translations = ({
     "popout.details.cli_unavailable": "adguardvpn-cli недоступен",
     "summary.connected_to": "Подключено к {location}",
     "summary.location_unknown": "локация неизвестна",
-    "summary.account": "Аккаунт: {value}",
     "summary.not_logged": "не выполнен вход",
     "summary.plan_devices": "Тариф: {plan}  •  Устройства: {devices}",
     "summary.renewal": "Продление: {date}",
-    "summary.mode_protocol_channel": "Режим: {mode}  •  Протокол: {protocol}  •  Канал: {channel}",
-    "summary.cli_last_sync": "CLI: {version}  •  Последняя синхронизация: {time}",
-    "summary.last_command": "Последняя команда: {command}  •  Выход: {code}  •  Время: {time}",
-    "summary.last_command_none": "Последняя команда: нет",
-    "summary.last_command_output": "Последний вывод: {output}",
 
-    "section.quick_actions": "Быстрые действия",
     "section.locations": "Локации",
     "section.configuration": "Конфигурация",
 
@@ -110,7 +103,6 @@ var translations = ({
 
     "status.running_command": "Выполняется: {command}",
     "locations.placeholder": "Город, страна или ISO-код (напр. Сан-Паулу / BR)",
-    "locations.top_last_update": "Топ {count} локаций • Последнее обновление: {time}",
     "locations.search_placeholder": "Фильтр по городу, стране или ISO",
     "locations.search_label": "Просмотр списка",
     "locations.destination_label": "Прямое назначение",
