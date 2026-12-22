@@ -140,11 +140,11 @@ function create() {
         if (program === "sudo") {
             return `systemd.${command[3]}`;
         }
+        if (program === "dms") {
+            return "copy";
+        }
         if (program === "sh") {
             const script = command[2] || "";
-            if (script.indexOf("wl-copy") >= 0) {
-                return "copy";
-            }
             if (script.indexOf("SOCKET_PATH") >= 0) {
                 return "prepare";
             }
@@ -187,7 +187,7 @@ function create() {
     cli.answer = function (op, command) {
         if (op === "copy") {
             if (cli.clipboardExitCode === 0) {
-                cli.clipboard = command[4];
+                cli.clipboard = command[3];
             }
             return { stdout: "", exitCode: cli.clipboardExitCode };
         }

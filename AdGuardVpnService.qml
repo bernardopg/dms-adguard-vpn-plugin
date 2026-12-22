@@ -96,11 +96,15 @@ Item {
     property double lastCommandAtMs: 0
     property bool licenseRefreshInFlight: false
     property double licenseRefreshStartedAtMs: 0
-    property var pollingSnapshot: ({
-            status: false,
-            metadata: false,
-            locations: false
-        })
+    // Write actions suspend all polling until they finish.
+    property bool pollingSuspended: false
+    // Surfaces currently showing plugin state (bar pill, popout, Control Center
+    // tile), keyed by an id each one picks.  With none of them visible there is
+    // nobody to show account, config or location data to, so those polls stop
+    // and the status poll slows down.
+    property var liveSurfaces: ({})
+    property int liveSurfaceCount: 0
+    readonly property int idleStatusIntervalSec: 30
 
     property double lastRefreshMs: 0
     property double lastLocationsRefreshMs: 0
@@ -210,9 +214,10 @@ Item {
         const previousBinary = adguardBinary;
         const previousRefreshIntervalSec = refreshIntervalSec;
         const previousAutoRefreshLocations = autoRefreshLocations;
+        const previousAutoReconnectOnDrop = autoReconnectOnDrop;
 
         adguardBinary = (load("adguardBinary", defaults.adguardBinary) || defaults.adguardBinary).toString().trim();
-        refreshIntervalSec = asInt(load("refreshIntervalSec", defaults.refreshIntervalSec), defaults.refreshIntervalSec, 3, 120);
+        refreshIntervalSec = asInt(load("refreshIntervalSec", defaults.refreshIntervalSec), defaults.refreshIntervalSec, 5, 120);
         locationsCount = asInt(load("locationsCount", defaults.locationsCount), defaults.locationsCount, 5, 100);
         connectStrategy = normalizedChoice(load("connectStrategy", defaults.connectStrategy), defaults.connectStrategy, ["fastest", "location"]);
         defaultLocation = (load("defaultLocation", defaults.defaultLocation) || "").toString().trim();
@@ -235,7 +240,7 @@ Item {
             initialSettingsLoaded = true;
         }
 
-        if (firstLoad || refreshIntervalSec !== previousRefreshIntervalSec || autoRefreshLocations !== previousAutoRefreshLocations) {
+        if (firstLoad || refreshIntervalSec !== previousRefreshIntervalSec || autoRefreshLocations !== previousAutoRefreshLocations || autoReconnectOnDrop !== previousAutoReconnectOnDrop) {
             restartTimers();
         }
         if (firstLoad || adguardBinary !== previousBinary) {
@@ -295,11 +300,58 @@ Item {
         saveSetting("favoriteLocationTargets", favoriteLocationTargets);
     }
 
-    // Back off the status poll while the CLI is missing: the recovery probe
-    // still runs, but at >=30 s instead of spawning a failing process every tick.
+    // The status poll runs at the configured cadence only when it is useful:
+    //  - CLI missing: the recovery probe still runs, but at >=30 s instead of
+    //    spawning a failing process every tick;
+    //  - nothing visible: the same >=30 s, unless auto-reconnect is on, which
+    //    needs to notice a dropped tunnel quickly.
     function statusPollIntervalMs() {
-        const seconds = cliAvailable ? refreshIntervalSec : Math.max(refreshIntervalSec, 30);
+        const watching = liveSurfaceCount > 0 || autoReconnectOnDrop;
+        const seconds = cliAvailable && watching ? refreshIntervalSec : Math.max(refreshIntervalSec, idleStatusIntervalSec);
         return seconds * 1000;
+    }
+
+    // A surface reports when it becomes visible or goes away.
+    function setSurfaceLive(surfaceId, live) {
+        const wasLive = liveSurfaces[surfaceId] === true;
+        if (wasLive === !!live) {
+            return;
+        }
+        if (live) {
+            liveSurfaces[surfaceId] = true;
+        } else {
+            delete liveSurfaces[surfaceId];
+        }
+        const previousCount = liveSurfaceCount;
+        liveSurfaceCount = Object.keys(liveSurfaces).length;
+        applyPolling();
+
+        // First surface back on screen: what it shows may be up to an idle
+        // interval old, so read it once instead of waiting for a tick — unless
+        // it was read a moment ago (an auto-hiding bar comes and goes often).
+        // The location list is not part of this: it is near-static and has
+        // its own slow poll.
+        const stale = Date.now() - lastRefreshMs >= refreshIntervalSec * 1000;
+        if (previousCount === 0 && liveSurfaceCount > 0 && initialSettingsLoaded && !commandRunning && stale) {
+            refreshStatus();
+            refreshConfig();
+            refreshLicense();
+        }
+    }
+
+    // Single place that decides which timers run.
+    function applyPolling() {
+        statusTimer.interval = statusPollIntervalMs();
+        if (pollingSuspended) {
+            statusTimer.stop();
+            metadataTimer.stop();
+            locationsTimer.stop();
+            return;
+        }
+        const visible = liveSurfaceCount > 0;
+        statusTimer.running = true;
+        metadataTimer.running = visible;
+        locationsTimer.running = visible && autoRefreshLocations;
     }
 
     // The locations list is near-static (ping columns drift, entries do not), so
@@ -318,20 +370,9 @@ Item {
     }
 
     function restartTimers() {
-        statusTimer.interval = statusPollIntervalMs();
         metadataTimer.interval = Math.max(15, refreshIntervalSec * 3) * 1000;
         locationsTimer.interval = locationsPollIntervalMs();
-
-        if (!statusTimer.running) {
-            statusTimer.start();
-        }
-        if (!metadataTimer.running) {
-            metadataTimer.start();
-        }
-        locationsTimer.running = autoRefreshLocations;
-        if (autoRefreshLocations) {
-            locationsTimer.restart();
-        }
+        applyPolling();
     }
 
     // Proc.runCommand signature: (id, command, callback, debounceMs, timeoutMs).
@@ -663,27 +704,13 @@ Item {
     }
 
     function suspendPolling() {
-        pollingSnapshot = ({
-                status: statusTimer.running,
-                metadata: metadataTimer.running,
-                locations: locationsTimer.running
-            });
-
-        statusTimer.stop();
-        metadataTimer.stop();
-        locationsTimer.stop();
+        pollingSuspended = true;
+        applyPolling();
     }
 
     function resumePolling() {
-        if (pollingSnapshot.status) {
-            statusTimer.start();
-        }
-        if (pollingSnapshot.metadata) {
-            metadataTimer.start();
-        }
-        if (pollingSnapshot.locations && autoRefreshLocations) {
-            locationsTimer.start();
-        }
+        pollingSuspended = false;
+        applyPolling();
     }
 
     function recordLastCommand(args, exitCode, cleanOutputText) {
@@ -994,8 +1021,8 @@ Item {
             return;
         }
 
-        const copyScript = 'printf %s "$1" | wl-copy 2>/dev/null || printf %s "$1" | xclip -selection clipboard 2>/dev/null';
-        Proc.runCommand(`${pluginId}.copy.${Date.now()}`, ["sh", "-c", copyScript, "sh", value], (stdout, exitCode) => {
+        // The shell's own clipboard command: no wl-copy / xclip dependency.
+        Proc.runCommand(`${pluginId}.copy.${Date.now()}`, ["dms", "cl", "copy", value], (stdout, exitCode) => {
             if (exitCode === 0) {
                 ToastService.showInfo(t("app.title", "AdGuard VPN"), t("toast.copied", "Copied: {text}", {
                     text: value

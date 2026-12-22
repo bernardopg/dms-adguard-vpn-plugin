@@ -99,12 +99,13 @@ Item {
             service.locations = [];
             service.locationsFailureStreak = 0;
             service.checkCliAvailability();
-            cli.clearLog();
-            ToastService.reset();
+            compare(service.liveSurfaceCount, 0, "surfaces of the previous test were released");
 
             widget = createTemporaryObject(widgetComponent, host);
             verify(widget !== null, "widget created");
             verify(widget.popoutItem !== null, "popout instantiated");
+            cli.clearLog();
+            ToastService.reset();
             return widget;
         }
 
@@ -402,7 +403,7 @@ Item {
             const main = button("link");
             compare(main.label, "Connect");
             compare(main.active, false);
-            compare(main.implicitHeight, 58);
+            verify(main.implicitHeight >= Theme.buttonHeightM, "room for the label and its description");
 
             click(main);
             settle();
@@ -474,7 +475,7 @@ Item {
             click(button("speed"));
             compare(icon.spinning, true);
             widget.surfaceLive = false;
-            compare(icon.spinning, false, "no animation work for a hidden bar");
+            compare(icon.spinning, false, "no animation work for a hidden surface");
             widget.surfaceLive = true;
             compare(icon.spinning, true);
 
@@ -484,6 +485,38 @@ Item {
             settle();
             compare(icon.spinning, false);
             compare(icon.rotation, 0, "the icon is not left tilted");
+        }
+
+        function test_widget_reports_its_surfaces_to_the_service() {
+            open();
+            compare(AdGuardVpnService.liveSurfaceCount, 2, "the pill and the open popout");
+
+            // The host reports the pill as not live; the popout is still open.
+            widget.surfaceLive = false;
+            compare(AdGuardVpnService.liveSurfaceCount, 1, "pill hidden, popout still open");
+            widget.showPopout = false;
+            tryCompare(AdGuardVpnService, "liveSurfaceCount", 0);
+
+            cli.clearLog();
+            AdGuardVpnService.lastRefreshMs = Date.now() - 60000;
+            widget.surfaceLive = true;
+            compare(AdGuardVpnService.liveSurfaceCount, 1);
+            compare(cli.log, ["status", "config", "license"], "back on screen after a while: one catch-up read");
+        }
+
+        function test_sizes_come_from_theme_tokens() {
+            open();
+            settleLayout();
+            const command = all(item => item.text === "adguardvpn-cli login")[0];
+            compare(command.font.family, Theme.monoFontFamily);
+            const chip = all(item => item.toneColor !== undefined && item.visible)[0];
+            compare(chip.height, Theme.buttonHeightXXS);
+            compare(chip.radius, Theme.fullRadius(chip.width, chip.height));
+            const card = cards()[0];
+            const favoriteButton = star(card);
+            compare(favoriteButton.width, Theme.buttonHeightXS);
+            compare(favoriteButton.radius, Theme.fullRadius(favoriteButton.width, favoriteButton.height));
+            compare(button("check").width, widget.sideButtonWidth);
         }
 
         function test_right_click_and_control_center_tile_toggle_the_connection() {
@@ -844,7 +877,7 @@ Item {
             open();
             const fastest = button("speed");
             compare(fastest.Accessible.name, "Fastest");
-            compare(fastest.implicitHeight, 40);
+            compare(fastest.implicitHeight, Theme.buttonHeightS);
             giveFocus(fastest);
             tryCompare(fastest.border, "color", Theme.primary);
 

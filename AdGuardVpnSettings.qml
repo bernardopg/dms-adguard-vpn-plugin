@@ -13,7 +13,8 @@ PluginSettings {
 
     StyledRect {
         width: parent.width
-        radius: Theme.cornerRadius + 4
+        id: settingsHero
+        radius: Theme.cornerRadiusL
         color: Theme.surfaceContainerHigh
         border.width: 1
         border.color: Theme.withAlpha(Theme.primary, 0.2)
@@ -40,9 +41,9 @@ PluginSettings {
         }
 
         Rectangle {
-            width: 160
-            height: 160
-            radius: 80
+            width: settingsHero.width * 0.24
+            height: width
+            radius: width / 2
             x: parent.width - width * 0.72
             y: -height * 0.35
             color: Theme.withAlpha(Theme.primary, 0.08)
@@ -220,7 +221,7 @@ PluginSettings {
         label: root.t("settings.refresh_interval.label", "Status Refresh Interval")
         description: root.t("settings.refresh_interval.description", "How often the widget polls `adguardvpn-cli status`.")
         defaultValue: 8
-        minimum: 3
+        minimum: 5
         maximum: 120
         unit: root.t("settings.unit.sec", "sec")
         startIcon: "timer"

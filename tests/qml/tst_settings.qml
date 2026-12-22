@@ -97,9 +97,12 @@ TestCase {
 
     function test_slider_bounds_match_the_service_clamps() {
         const refresh = row("refreshIntervalSec");
-        compare([refresh.minimum, refresh.maximum], [3, 120]);
-        compare(service.asInt(refresh.minimum - 1, 8, 3, 120), refresh.minimum);
-        compare(service.asInt(refresh.maximum + 1, 8, 3, 120), refresh.maximum);
+        compare([refresh.minimum, refresh.maximum], [5, 120]);
+        // The Service applies the same bounds to whatever is stored.
+        PluginService.savePluginData(pluginId, "refreshIntervalSec", refresh.minimum - 1);
+        compare(service.refreshIntervalSec, refresh.minimum);
+        PluginService.savePluginData(pluginId, "refreshIntervalSec", refresh.maximum + 1);
+        compare(service.refreshIntervalSec, refresh.maximum);
         compare(refresh.startIcon, "timer");
         compare(refresh.unit, "sec");
 

@@ -12,6 +12,23 @@ PluginComponent {
     pluginId: "adguardVPplugin"
     layerNamespacePlugin: "adguard-vpn"
 
+    // Sizes come from Theme tokens, so the popout follows the shell's density
+    // and shape settings. The few layout constants without a token are named
+    // here once, in terms of tokens.
+    readonly property real controlHeight: Theme.buttonHeightS
+    readonly property real chipHeight: Theme.buttonHeightXXS
+    readonly property real sideButtonWidth: Theme.iconButtonSize * 3 + Theme.spacingM
+    readonly property real pillTextMaxWidth: Theme.iconButtonSize * 3.5
+
+    // This instance's entry in AdGuardVpnService.liveSurfaces.
+    readonly property string surfaceKey: `widget-${Date.now()}-${Math.random()}`
+
+    // `surfaceLive` is the host's word on whether drawing this pill / tile is
+    // useful: false for a hidden surface, a powered-off monitor or a failed
+    // visibility condition.
+    onSurfaceLiveChanged: AdGuardVpnService.setSurfaceLive(root.surfaceKey, root.surfaceLive)
+    Component.onDestruction: AdGuardVpnService.setSurfaceLive(root.surfaceKey, false)
+
     property string locationsSearchText: ""
     property int locationsDisplayLimit: 8
     property string dnsInputText: ""
@@ -259,12 +276,10 @@ PluginComponent {
 
         implicitHeight: {
             if (compact) {
-                return 40;
+                return root.controlHeight;
             }
-            if (description.length > 0) {
-                return 58;
-            }
-            return prominent ? 50 : 46;
+            // Tall enough for the label plus a two-line description.
+            return Math.max(Theme.buttonHeightM, actionText.implicitHeight + Theme.spacingM * 2);
         }
         radius: Theme.cornerRadius
         color: {
@@ -320,24 +335,25 @@ PluginComponent {
             Rectangle {
                 Layout.alignment: Qt.AlignVCenter
                 visible: buttonRoot.showLeadingIcon
-                width: compact ? 24 : 28
-                height: compact ? 24 : 28
-                radius: width / 2
+                width: compact ? Theme.iconSize : root.chipHeight
+                height: width
+                radius: Theme.fullRadius(width, height)
                 color: buttonRoot.emphasized ? Theme.withAlpha(Theme.primary, 0.18) : Theme.withAlpha(Theme.surfaceText, 0.08)
 
                 DIcon {
                     anchors.centerIn: parent
                     name: buttonRoot.iconName
-                    size: compact ? 14 : 16
+                    size: Theme.iconSizeSmall
                     color: buttonRoot.emphasized ? Theme.primary : Theme.surfaceText
                 }
             }
 
             Column {
+                id: actionText
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
                 Layout.alignment: Qt.AlignVCenter
-                spacing: compact ? 0 : 2
+                spacing: compact ? 0 : Theme.spacingXXS
 
                 StyledText {
                     width: parent.width
@@ -398,9 +414,9 @@ PluginComponent {
             spacing: Theme.spacingS
 
             Rectangle {
-                width: 36
-                height: 36
-                radius: 18
+                width: Theme.iconButtonSize
+                height: width
+                radius: Theme.fullRadius(width, height)
                 color: Theme.withAlpha(root.heroAccent, 0.14)
                 border.width: 1
                 border.color: Theme.withAlpha(root.heroAccent, 0.22)
@@ -408,7 +424,7 @@ PluginComponent {
                 DIcon {
                     anchors.centerIn: parent
                     name: emptyRoot.actionIcon
-                    size: 18
+                    size: Theme.iconSizeMedium
                     color: root.heroAccent
                 }
             }
@@ -432,7 +448,7 @@ PluginComponent {
 
             VpnActionButton {
                 visible: emptyRoot.actionLabel.length > 0
-                width: Math.min(parent.width, 180)
+                width: Math.min(parent.width, root.sideButtonWidth + Theme.iconButtonSize)
                 iconName: emptyRoot.actionIcon
                 label: emptyRoot.actionLabel
                 compact: true
@@ -450,8 +466,8 @@ PluginComponent {
         property bool strong: false
 
         implicitWidth: chipLabel.implicitWidth + Theme.spacingM * 2
-        implicitHeight: 28
-        radius: 14
+        implicitHeight: root.chipHeight
+        radius: Theme.fullRadius(width, height)
         color: strong ? Theme.withAlpha(toneColor, 0.18) : Theme.withAlpha(Theme.surfaceContainerHighest, 0.68)
         border.width: 1
         border.color: strong ? Theme.withAlpha(toneColor, 0.35) : Theme.outlineVariant
@@ -483,7 +499,7 @@ PluginComponent {
             id: tileColumn
             anchors.fill: parent
             anchors.margins: Theme.spacingM
-            spacing: 4
+            spacing: Theme.spacingXS
 
             StyledText {
                 width: parent.width
@@ -515,7 +531,7 @@ PluginComponent {
         default property alias contentData: sectionBody.data
 
         width: parent ? parent.width : implicitWidth
-        radius: Theme.cornerRadius + 2
+        radius: Theme.cornerRadiusL
         color: Theme.surfaceContainerHigh
         border.width: 1
         border.color: Theme.outlineVariant
@@ -533,7 +549,7 @@ PluginComponent {
 
                 Column {
                     Layout.fillWidth: true
-                    spacing: 2
+                    spacing: Theme.spacingXXS
 
                     StyledText {
                         width: parent.width
@@ -615,6 +631,7 @@ PluginComponent {
     }
 
     Component.onCompleted: {
+        AdGuardVpnService.setSurfaceLive(root.surfaceKey, root.surfaceLive);
         dnsInputText = AdGuardVpnService.dnsUpstream || "";
         if (!AdGuardVpnService.lastRefreshMs) {
             AdGuardVpnService.refreshAll(true);
@@ -673,7 +690,7 @@ PluginComponent {
                 text: root.barText
                 color: Theme.widgetTextColor
                 font.pixelSize: root.textSize
-                width: Math.min(implicitWidth, 140)
+                width: Math.min(implicitWidth, root.pillTextMaxWidth)
                 wrapMode: Text.NoWrap
                 maximumLineCount: 1
                 elide: Text.ElideRight
@@ -710,6 +727,11 @@ PluginComponent {
             headerText: root.t("app.title", "AdGuard VPN")
             detailsText: root.statusLine
 
+            // The popout counts as a surface of its own: it can stay open
+            // while an auto-hiding bar is out of sight.
+            Component.onCompleted: AdGuardVpnService.setSurfaceLive(`${root.surfaceKey}-popout`, true)
+            Component.onDestruction: AdGuardVpnService.setSurfaceLive(`${root.surfaceKey}-popout`, false)
+
             Item {
                 width: parent.width
                 implicitHeight: root.popoutHeight - popout.headerHeight - popout.detailsHeight - Theme.spacingXL
@@ -731,7 +753,8 @@ PluginComponent {
 
                         StyledRect {
                             width: parent.width
-                            radius: Theme.cornerRadius + 6
+                            id: heroCard
+                            radius: Theme.cornerRadiusL
                             color: Theme.surfaceContainerHigh
                             border.width: 1
                             border.color: Theme.withAlpha(root.heroAccent, AdGuardVpnService.isConnected ? 0.34 : 0.18)
@@ -757,19 +780,20 @@ PluginComponent {
                                 }
                             }
 
+                            // Decorative shapes, sized relative to the card.
                             Rectangle {
-                                width: 180
-                                height: 180
-                                radius: 90
+                                width: heroCard.width * 0.36
+                                height: width
+                                radius: width / 2
                                 x: parent.width - width * 0.72
                                 y: -height * 0.35
                                 color: Theme.withAlpha(root.heroAccent, 0.08)
                             }
 
                             Rectangle {
-                                width: 140
-                                height: 140
-                                radius: 70
+                                width: heroCard.width * 0.28
+                                height: width
+                                radius: width / 2
                                 x: -width * 0.25
                                 y: parent.height - height * 0.55
                                 color: Theme.withAlpha(Theme.surfaceText, 0.04)
@@ -786,23 +810,23 @@ PluginComponent {
                                     spacing: Theme.spacingM
 
                                     Rectangle {
-                                        width: 44
-                                        height: 44
-                                        radius: 22
+                                        width: Theme.iconButtonSize
+                                        height: width
+                                        radius: Theme.fullRadius(width, height)
                                         color: Theme.withAlpha(root.heroAccent, 0.18)
                                         border.width: 1
                                         border.color: Theme.withAlpha(root.heroAccent, 0.28)
 
                                         StatusIcon {
                                             anchors.centerIn: parent
-                                            size: 22
+                                            size: Theme.iconSizeMedium
                                             color: root.heroAccent
                                         }
                                     }
 
                                     Column {
                                         Layout.fillWidth: true
-                                        spacing: 4
+                                        spacing: Theme.spacingXS
 
                                         StyledText {
                                             width: parent.width
@@ -816,7 +840,7 @@ PluginComponent {
                                             width: parent.width
                                             text: root.heroTitle
                                             color: Theme.surfaceText
-                                            font.pixelSize: Theme.fontSizeLarge + 4
+                                            font.pixelSize: Theme.fontSizeXLarge
                                             font.weight: Font.Bold
                                             wrapMode: Text.WordWrap
                                         }
@@ -874,7 +898,7 @@ PluginComponent {
 
                                             Rectangle {
                                                 Layout.fillWidth: true
-                                                implicitHeight: 34
+                                                implicitHeight: root.controlHeight
                                                 radius: Theme.cornerRadius
                                                 color: Theme.withAlpha(Theme.surfaceContainerHighest, 0.7)
                                                 border.width: 1
@@ -889,7 +913,7 @@ PluginComponent {
                                                     text: `${root.loginCommand} login`
                                                     color: Theme.surfaceText
                                                     font.pixelSize: Theme.fontSizeSmall
-                                                    font.family: "monospace"
+                                                    font.family: Theme.monoFontFamily
                                                     // A long binary path keeps both ends: where it
                                                     // lives and the `login` that has to be typed.
                                                     elide: Text.ElideMiddle
@@ -900,8 +924,8 @@ PluginComponent {
                                             }
 
                                             VpnActionButton {
-                                                Layout.preferredWidth: 132
-                                                Layout.minimumWidth: 132
+                                                Layout.preferredWidth: root.sideButtonWidth
+                                                Layout.minimumWidth: root.sideButtonWidth
                                                 iconName: "content_copy"
                                                 label: root.t("action.copy_command", "Copy command")
                                                 compact: true
@@ -1100,7 +1124,7 @@ PluginComponent {
                                         id: outputColumn
                                         anchors.fill: parent
                                         anchors.margins: Theme.spacingM
-                                        spacing: 4
+                                        spacing: Theme.spacingXS
 
                                         StyledText {
                                             width: parent.width
@@ -1143,7 +1167,6 @@ PluginComponent {
                                 DTextField {
                                     id: locationsSearchInput
                                     width: parent.width
-                                    height: 42
                                     leftIconName: "search"
                                     leftIconSize: 16
                                     showClearButton: true
@@ -1165,7 +1188,6 @@ PluginComponent {
                                 DTextField {
                                     id: locationInput
                                     width: parent.width
-                                    height: 42
                                     leftIconName: "near_me"
                                     leftIconSize: 16
                                     placeholderText: root.t("locations.placeholder", "City, country, or ISO code (e.g. Sao Paulo / BR)")
@@ -1336,9 +1358,9 @@ PluginComponent {
                                                 spacing: Theme.spacingM
 
                                                 Rectangle {
-                                                    width: 40
-                                                    height: 28
-                                                    radius: 14
+                                                    width: Theme.iconButtonSize
+                                                    height: root.chipHeight
+                                                    radius: Theme.fullRadius(width, height)
                                                     color: Theme.withAlpha(Theme.primary, 0.14)
                                                     border.width: 1
                                                     border.color: Theme.withAlpha(Theme.primary, 0.22)
@@ -1354,7 +1376,7 @@ PluginComponent {
 
                                                 Column {
                                                     Layout.fillWidth: true
-                                                    spacing: 2
+                                                    spacing: Theme.spacingXXS
 
                                                     StyledText {
                                                         width: parent.width
@@ -1378,8 +1400,8 @@ PluginComponent {
                                                     readonly property color pingColor: root.pingToneColor(locationCard.locationItem.ping)
 
                                                     implicitWidth: pingLabel.implicitWidth + Theme.spacingM * 2
-                                                    height: 28
-                                                    radius: 14
+                                                    height: root.chipHeight
+                                                    radius: Theme.fullRadius(width, height)
                                                     color: Theme.withAlpha(pingColor, 0.12)
                                                     border.width: 1
                                                     border.color: Theme.withAlpha(pingColor, 0.4)
@@ -1396,9 +1418,9 @@ PluginComponent {
 
                                                 Rectangle {
                                                     id: favoriteButton
-                                                    width: 30
-                                                    height: 30
-                                                    radius: 15
+                                                    width: Theme.buttonHeightXS
+                                                    height: width
+                                                    radius: Theme.fullRadius(width, height)
                                                     color: favoriteMouse.containsMouse ? Theme.withAlpha(Theme.primary, 0.16) : Theme.withAlpha(Theme.surfaceText, 0.06)
                                                     border.width: 1
                                                     border.color: {
@@ -1420,7 +1442,7 @@ PluginComponent {
                                                     DIcon {
                                                         anchors.centerIn: parent
                                                         name: locationCard.favorite ? "star" : "star_border"
-                                                        size: 16
+                                                        size: Theme.iconSizeSmall
                                                         color: locationCard.favorite ? Theme.primary : Theme.surfaceVariantText
                                                     }
 
@@ -1591,7 +1613,6 @@ PluginComponent {
                                             backgroundColor: Theme.surfaceContainer
                                             normalBorderColor: Theme.outlineVariant
                                             focusedBorderColor: Theme.primary
-                                            height: 42
                                             onTextChanged: root.dnsInputText = text
                                             onFocusStateChanged: hasFocus => root.dnsInputFocused = hasFocus
                                             Component.onCompleted: text = root.dnsInputText
@@ -1612,8 +1633,8 @@ PluginComponent {
                                         }
 
                                         VpnActionButton {
-                                            Layout.preferredWidth: 132
-                                            Layout.minimumWidth: 132
+                                            Layout.preferredWidth: root.sideButtonWidth
+                                            Layout.minimumWidth: root.sideButtonWidth
                                             iconName: "check"
                                             label: root.t("action.apply", "Apply")
                                             compact: true

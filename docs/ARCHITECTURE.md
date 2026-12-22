@@ -82,12 +82,14 @@ The plugin is organized into **four layers**, each with a single responsibility:
 | Timer | Cadence | What it refreshes |
 | --- | --- | --- |
 | `statusTimer` | `refreshIntervalSec` (default 8 s) | VPN connection state |
-| `metadataTimer` | `refreshIntervalSec × 3` (min 15 s) | Config + license info |
+| `metadataTimer` | `refreshIntervalSec × 3` (min 15 s), only while a surface is live | Config + license info |
 | `locationsTimer` | `refreshIntervalSec × 60` (min 15 min, doubled per failed refresh up to 1 h) | Ranked server locations |
 
 During write actions (`runAction`), all timers are **suspended** to avoid conflicting reads, and **resumed** after completion.
 
 `locationsTimer` is the slow one on purpose: the location list barely changes, while `adguardvpn-cli list-locations` segfaults intermittently — every crash costs a coredump and returns nothing. `locationsPollIntervalMs()` therefore keeps the base cadence in minutes and doubles it on each failed refresh (`locationsFailureStreak`), resetting on the first success. Failed refreshes never overwrite `locations`, so the picker keeps the last good list instead of blanking. The popout's manual refresh is unaffected.
+
+Surfaces (each bar pill / Control Center instance through `surfaceLive`, and the open popout) register with `setSurfaceLive(id, live)`. `applyPolling()` is the single place that decides which timers run: with no live surface the metadata and locations timers stop and the status timer drops to 30 s, unless `autoReconnectOnDrop` needs the normal cadence. Write actions set `pollingSuspended`, which stops all three until the action ends.
 
 ### Action Dispatcher
 
