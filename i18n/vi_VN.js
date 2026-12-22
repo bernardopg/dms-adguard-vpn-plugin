@@ -81,17 +81,10 @@ var translations = ({
     "popout.details.cli_unavailable": "adguardvpn-cli không khả dụng",
     "summary.connected_to": "Đã kết nối tới {location}",
     "summary.location_unknown": "vị trí không xác định",
-    "summary.account": "Tài khoản: {value}",
     "summary.not_logged": "chưa đăng nhập",
     "summary.plan_devices": "Gói: {plan}  •  Thiết bị: {devices}",
     "summary.renewal": "Gia hạn: {date}",
-    "summary.mode_protocol_channel": "Chế độ: {mode}  •  Giao thức: {protocol}  •  Kênh: {channel}",
-    "summary.cli_last_sync": "CLI: {version}  •  Đồng bộ gần nhất: {time}",
-    "summary.last_command": "Lệnh gần nhất: {command}  •  Thoát: {code}  •  Thời gian: {time}",
-    "summary.last_command_none": "Lệnh gần nhất: không có",
-    "summary.last_command_output": "Đầu ra gần nhất: {output}",
 
-    "section.quick_actions": "Thao tác nhanh",
     "section.locations": "Vị trí",
     "section.configuration": "Cấu hình",
 
@@ -110,7 +103,6 @@ var translations = ({
 
     "status.running_command": "Đang chạy: {command}",
     "locations.placeholder": "Thành phố, quốc gia hoặc mã ISO (ví dụ: Sao Paulo / BR)",
-    "locations.top_last_update": "{count} vị trí hàng đầu • Cập nhật gần nhất: {time}",
     "locations.search_placeholder": "Lọc theo thành phố, quốc gia hoặc mã ISO",
     "locations.search_label": "Duyệt danh sách",
     "locations.destination_label": "Đích trực tiếp",

@@ -81,17 +81,10 @@ var translations = ({
     "popout.details.cli_unavailable": "adguardvpn-cli를 사용할 수 없음",
     "summary.connected_to": "{location}에 연결됨",
     "summary.location_unknown": "위치 알 수 없음",
-    "summary.account": "계정: {value}",
     "summary.not_logged": "로그인되지 않음",
     "summary.plan_devices": "요금제: {plan}  •  기기: {devices}",
     "summary.renewal": "갱신: {date}",
-    "summary.mode_protocol_channel": "모드: {mode}  •  프로토콜: {protocol}  •  채널: {channel}",
-    "summary.cli_last_sync": "CLI: {version}  •  마지막 동기화: {time}",
-    "summary.last_command": "마지막 명령: {command}  •  종료: {code}  •  시간: {time}",
-    "summary.last_command_none": "마지막 명령: 없음",
-    "summary.last_command_output": "마지막 출력: {output}",
 
-    "section.quick_actions": "빠른 작업",
     "section.locations": "위치",
     "section.configuration": "구성",
 
@@ -110,7 +103,6 @@ var translations = ({
 
     "status.running_command": "실행 중: {command}",
     "locations.placeholder": "도시, 국가 또는 ISO 코드 (예: Sao Paulo / BR)",
-    "locations.top_last_update": "상위 {count}개 위치 • 마지막 업데이트: {time}",
     "locations.search_placeholder": "도시, 국가 또는 ISO로 필터링",
     "locations.search_label": "목록 탐색",
     "locations.destination_label": "직접 대상",

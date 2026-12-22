@@ -75,13 +75,62 @@ for (const localeFile of allLocaleFiles) {
   }
 }
 
+// EN: Cross-check the base locale against the QML sources: every key the code
+//     asks for must exist, no key may be left unused, and the inline fallback
+//     must be the same text as `en.js` (so the UI never shows two wordings).
+// PT-BR: Cruza o locale base com os fontes QML: toda chave pedida pelo código
+//     precisa existir, nenhuma chave pode sobrar sem uso, e o fallback inline
+//     precisa ser o mesmo texto do `en.js` (a UI nunca mostra duas redações).
+const sourceFiles = readdirSync(root).filter((name) => name.endsWith(".qml"));
+const stringLiteral = String.raw`"((?:[^"\\]|\\.)*)"`;
+const callWithFallback = new RegExp(String.raw`\b(?:t|tr)\(${stringLiteral},\s*${stringLiteral}`, "g");
+const callWithoutFallback = new RegExp(String.raw`\b(?:t|tr)\(${stringLiteral}\s*\)`, "g");
+const baseTexts = new Map();
+for (const match of baseContent.matchAll(new RegExp(String.raw`^\s*${stringLiteral}\s*:\s*${stringLiteral}`, "gm"))) {
+  baseTexts.set(match[1], JSON.parse(`"${match[2]}"`));
+}
+
+const usedKeys = new Set();
+for (const sourceFile of sourceFiles) {
+  const source = readFileSync(resolve(root, sourceFile), "utf8");
+  for (const match of source.matchAll(callWithFallback)) {
+    const [, key, fallback] = match;
+    usedKeys.add(key);
+    if (!baseTexts.has(key)) {
+      hasErrors = true;
+      console.error(`- ${sourceFile}: key "${key}" is not defined in ${baseLocaleFile}`);
+    } else if (baseTexts.get(key) !== JSON.parse(`"${fallback}"`)) {
+      hasErrors = true;
+      console.error(`- ${sourceFile}: inline fallback for "${key}" differs from ${baseLocaleFile}`);
+      console.error(`    code: ${JSON.parse(`"${fallback}"`)}`);
+      console.error(`    ${baseLocaleFile}: ${baseTexts.get(key)}`);
+    }
+  }
+  for (const match of source.matchAll(callWithoutFallback)) {
+    usedKeys.add(match[1]);
+    if (!baseTexts.has(match[1])) {
+      hasErrors = true;
+      console.error(`- ${sourceFile}: key "${match[1]}" is not defined in ${baseLocaleFile}`);
+    }
+  }
+}
+
+const unusedKeys = diff(baseKeys, usedKeys);
+if (unusedKeys.length > 0) {
+  hasErrors = true;
+  console.error(`- Keys defined in ${baseLocaleFile} but never used by the QML sources:`);
+  for (const key of unusedKeys) {
+    console.error(`  - ${key}`);
+  }
+}
+
 if (hasErrors) {
-  console.error("❌ i18n key parity failed");
+  console.error("❌ i18n checks failed");
   process.exit(1);
 }
 
 console.log(
-  `✅ i18n checks OK (base: ${baseLocaleFile}, locales: ${allLocaleFiles.length})`,
+  `✅ i18n checks OK (base: ${baseLocaleFile}, locales: ${allLocaleFiles.length}, keys: ${baseKeys.size}, used by ${sourceFiles.length} QML files: ${usedKeys.size})`,
 );
 if (optionalLocaleWarnings.length > 0) {
   console.log("ℹ️ Optional locale fallback summary:");

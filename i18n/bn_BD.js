@@ -81,17 +81,10 @@ var translations = ({
     "popout.details.cli_unavailable": "adguardvpn-cli উপলব্ধ নয়",
     "summary.connected_to": "{location}-এ সংযুক্ত",
     "summary.location_unknown": "লোকেশন অজানা",
-    "summary.account": "অ্যাকাউন্ট: {value}",
     "summary.not_logged": "লগ ইন করা নেই",
     "summary.plan_devices": "প্ল্যান: {plan}  •  ডিভাইস: {devices}",
     "summary.renewal": "নবায়ন: {date}",
-    "summary.mode_protocol_channel": "মোড: {mode}  •  প্রোটোকল: {protocol}  •  চ্যানেল: {channel}",
-    "summary.cli_last_sync": "CLI: {version}  •  সর্বশেষ সিঙ্ক: {time}",
-    "summary.last_command": "সর্বশেষ কমান্ড: {command}  •  এক্সিট: {code}  •  সময়: {time}",
-    "summary.last_command_none": "সর্বশেষ কমান্ড: কিছু না",
-    "summary.last_command_output": "সর্বশেষ আউটপুট: {output}",
 
-    "section.quick_actions": "দ্রুত অ্যাকশন",
     "section.locations": "লোকেশন",
     "section.configuration": "কনফিগারেশন",
 
@@ -110,7 +103,6 @@ var translations = ({
 
     "status.running_command": "চলছে: {command}",
     "locations.placeholder": "শহর, দেশ, বা ISO কোড (যেমন Sao Paulo / BR)",
-    "locations.top_last_update": "শীর্ষ {count} লোকেশন • সর্বশেষ আপডেট: {time}",
     "locations.search_placeholder": "শহর, দেশ, বা ISO দ্বারা ফিল্টার করুন",
     "locations.search_label": "তালিকা ব্রাউজ করুন",
     "locations.destination_label": "সরাসরি গন্তব্য",

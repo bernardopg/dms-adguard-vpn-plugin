@@ -81,17 +81,10 @@ var translations = ({
     "popout.details.cli_unavailable": "adguardvpn-cli در دسترس نیست",
     "summary.connected_to": "متصل به {location}",
     "summary.location_unknown": "مکان نامشخص",
-    "summary.account": "حساب: {value}",
     "summary.not_logged": "وارد نشده",
     "summary.plan_devices": "طرح: {plan}  •  دستگاه‌ها: {devices}",
     "summary.renewal": "تمدید: {date}",
-    "summary.mode_protocol_channel": "حالت: {mode}  •  پروتکل: {protocol}  •  کانال: {channel}",
-    "summary.cli_last_sync": "CLI: {version}  •  آخرین همگام‌سازی: {time}",
-    "summary.last_command": "آخرین دستور: {command}  •  خروج: {code}  •  زمان: {time}",
-    "summary.last_command_none": "آخرین دستور: هیچ",
-    "summary.last_command_output": "آخرین خروجی: {output}",
 
-    "section.quick_actions": "اقدام های سریع",
     "section.locations": "مکان ها",
     "section.configuration": "پیکربندی",
 
@@ -110,7 +103,6 @@ var translations = ({
 
     "status.running_command": "در حال اجرا: {command}",
     "locations.placeholder": "شهر، کشور یا کد ISO (مثلاً سائو پائولو / BR)",
-    "locations.top_last_update": "{count} مکان برتر • آخرین به‌روزرسانی: {time}",
     "locations.search_placeholder": "فیلتر بر اساس شهر، کشور یا ISO",
     "locations.search_label": "مرور فهرست",
     "locations.destination_label": "مقصد مستقیم",

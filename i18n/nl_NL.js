@@ -81,17 +81,10 @@ var translations = ({
     "popout.details.cli_unavailable": "adguardvpn-cli niet beschikbaar",
     "summary.connected_to": "Verbonden met {location}",
     "summary.location_unknown": "locatie onbekend",
-    "summary.account": "Account: {value}",
     "summary.not_logged": "niet ingelogd",
     "summary.plan_devices": "Abonnement: {plan}  •  Apparaten: {devices}",
     "summary.renewal": "Verlenging: {date}",
-    "summary.mode_protocol_channel": "Modus: {mode}  •  Protocol: {protocol}  •  Kanaal: {channel}",
-    "summary.cli_last_sync": "CLI: {version}  •  Laatste synchronisatie: {time}",
-    "summary.last_command": "Laatste opdracht: {command}  •  Exit: {code}  •  Tijd: {time}",
-    "summary.last_command_none": "Laatste opdracht: geen",
-    "summary.last_command_output": "Laatste uitvoer: {output}",
 
-    "section.quick_actions": "Snelle acties",
     "section.locations": "Locaties",
     "section.configuration": "Configuratie",
 
@@ -110,7 +103,6 @@ var translations = ({
 
     "status.running_command": "Bezig: {command}",
     "locations.placeholder": "Stad, land of ISO-code (bijv. Sao Paulo / BR)",
-    "locations.top_last_update": "Top {count} locaties • Laatste update: {time}",
     "locations.search_placeholder": "Filter op stad, land of ISO",
     "locations.search_label": "Lijst doorbladeren",
     "locations.destination_label": "Directe bestemming",

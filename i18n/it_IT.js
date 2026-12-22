@@ -81,17 +81,10 @@ var translations = ({
     "popout.details.cli_unavailable": "adguardvpn-cli non disponibile",
     "summary.connected_to": "Connesso a {location}",
     "summary.location_unknown": "posizione sconosciuta",
-    "summary.account": "Account: {value}",
     "summary.not_logged": "non connesso",
     "summary.plan_devices": "Piano: {plan}  \u2022  Dispositivi: {devices}",
     "summary.renewal": "Rinnovo: {date}",
-    "summary.mode_protocol_channel": "Modalit\u00e0: {mode}  \u2022  Protocollo: {protocol}  \u2022  Canale: {channel}",
-    "summary.cli_last_sync": "CLI: {version}  \u2022  Ultima sincronizzazione: {time}",
-    "summary.last_command": "Ultimo comando: {command}  \u2022  Uscita: {code}  \u2022  Ora: {time}",
-    "summary.last_command_none": "Ultimo comando: nessuno",
-    "summary.last_command_output": "Ultimo output: {output}",
 
-    "section.quick_actions": "Azioni rapide",
     "section.locations": "Posizioni",
     "section.configuration": "Configurazione",
 
@@ -110,7 +103,6 @@ var translations = ({
 
     "status.running_command": "In esecuzione: {command}",
     "locations.placeholder": "Citt\u00e0, paese o codice ISO (es. San Paolo / BR)",
-    "locations.top_last_update": "Prime {count} posizioni \u2022 Ultimo aggiornamento: {time}",
     "locations.search_placeholder": "Filtra per citt\u00e0, paese o ISO",
     "locations.search_label": "Sfoglia elenco",
     "locations.destination_label": "Destinazione diretta",

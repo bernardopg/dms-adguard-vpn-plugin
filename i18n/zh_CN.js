@@ -81,17 +81,10 @@ var translations = ({
     "popout.details.cli_unavailable": "adguardvpn-cli 不可用",
     "summary.connected_to": "已连接到 {location}",
     "summary.location_unknown": "节点未知",
-    "summary.account": "账户：{value}",
     "summary.not_logged": "未登录",
     "summary.plan_devices": "套餐：{plan}  •  设备：{devices}",
     "summary.renewal": "续费时间：{date}",
-    "summary.mode_protocol_channel": "模式：{mode}  •  协议：{protocol}  •  频道：{channel}",
-    "summary.cli_last_sync": "CLI：{version}  •  上次同步：{time}",
-    "summary.last_command": "上次命令：{command}  •  退出码：{code}  •  耗时：{time}",
-    "summary.last_command_none": "上次命令：无",
-    "summary.last_command_output": "上次输出：{output}",
 
-    "section.quick_actions": "快速操作",
     "section.locations": "节点",
     "section.configuration": "配置",
 
@@ -110,7 +103,6 @@ var translations = ({
 
     "status.running_command": "正在运行：{command}",
     "locations.placeholder": "城市、国家或 ISO 代码（例如 圣保罗 / BR）",
-    "locations.top_last_update": "前 {count} 个节点 • 上次更新：{time}",
     "locations.search_placeholder": "按城市、国家或 ISO 过滤",
     "locations.search_label": "浏览列表",
     "locations.destination_label": "直连目的地",

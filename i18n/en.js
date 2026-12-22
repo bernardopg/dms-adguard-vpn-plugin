@@ -81,17 +81,10 @@ var translations = ({
     "popout.details.cli_unavailable": "adguardvpn-cli not available",
     "summary.connected_to": "Connected to {location}",
     "summary.location_unknown": "location unknown",
-    "summary.account": "Account: {value}",
     "summary.not_logged": "not logged",
     "summary.plan_devices": "Plan: {plan}  •  Devices: {devices}",
     "summary.renewal": "Renewal: {date}",
-    "summary.mode_protocol_channel": "Mode: {mode}  •  Protocol: {protocol}  •  Channel: {channel}",
-    "summary.cli_last_sync": "CLI: {version}  •  Last sync: {time}",
-    "summary.last_command": "Last command: {command}  •  Exit: {code}  •  Time: {time}",
-    "summary.last_command_none": "Last command: none",
-    "summary.last_command_output": "Last output: {output}",
 
-    "section.quick_actions": "Quick Actions",
     "section.locations": "Locations",
     "section.configuration": "Configuration",
 
@@ -110,7 +103,6 @@ var translations = ({
 
     "status.running_command": "Running: {command}",
     "locations.placeholder": "City, country, or ISO code (e.g. Sao Paulo / BR)",
-    "locations.top_last_update": "Top {count} locations • Last update: {time}",
     "locations.search_placeholder": "Filter by city, country, or ISO",
     "locations.search_label": "Browse list",
     "locations.destination_label": "Direct destination",

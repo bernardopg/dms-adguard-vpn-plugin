@@ -81,17 +81,10 @@ var translations = ({
     "popout.details.cli_unavailable": "adguardvpn-cli tidak tersedia",
     "summary.connected_to": "Terhubung ke {location}",
     "summary.location_unknown": "lokasi tidak diketahui",
-    "summary.account": "Akun: {value}",
     "summary.not_logged": "belum masuk",
     "summary.plan_devices": "Paket: {plan}  •  Perangkat: {devices}",
     "summary.renewal": "Perpanjangan: {date}",
-    "summary.mode_protocol_channel": "Mode: {mode}  •  Protokol: {protocol}  •  Kanal: {channel}",
-    "summary.cli_last_sync": "CLI: {version}  •  Sinkron terakhir: {time}",
-    "summary.last_command": "Perintah terakhir: {command}  •  Keluar: {code}  •  Waktu: {time}",
-    "summary.last_command_none": "Perintah terakhir: tidak ada",
-    "summary.last_command_output": "Keluaran terakhir: {output}",
 
-    "section.quick_actions": "Aksi cepat",
     "section.locations": "Lokasi",
     "section.configuration": "Konfigurasi",
 
@@ -110,7 +103,6 @@ var translations = ({
 
     "status.running_command": "Menjalankan: {command}",
     "locations.placeholder": "Kota, negara, atau kode ISO (mis. Sao Paulo / BR)",
-    "locations.top_last_update": "Lokasi teratas {count} • Pembaruan terakhir: {time}",
     "locations.search_placeholder": "Saring berdasarkan kota, negara, atau ISO",
     "locations.search_label": "Telusuri daftar",
     "locations.destination_label": "Tujuan langsung",

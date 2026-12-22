@@ -81,17 +81,10 @@ var translations = ({
     "popout.details.cli_unavailable": "adguardvpn-cli kullanılamıyor",
     "summary.connected_to": "{location} konumuna bağlandı",
     "summary.location_unknown": "konum bilinmiyor",
-    "summary.account": "Hesap: {value}",
     "summary.not_logged": "oturum açılmadı",
     "summary.plan_devices": "Plan: {plan}  •  Cihazlar: {devices}",
     "summary.renewal": "Yenileme: {date}",
-    "summary.mode_protocol_channel": "Mod: {mode}  •  Protokol: {protocol}  •  Kanal: {channel}",
-    "summary.cli_last_sync": "CLI: {version}  •  Son eşitleme: {time}",
-    "summary.last_command": "Son komut: {command}  •  Çıkış: {code}  •  Zaman: {time}",
-    "summary.last_command_none": "Son komut: yok",
-    "summary.last_command_output": "Son çıktı: {output}",
 
-    "section.quick_actions": "Hızlı İşlemler",
     "section.locations": "Konumlar",
     "section.configuration": "Yapılandırma",
 
@@ -110,7 +103,6 @@ var translations = ({
 
     "status.running_command": "Çalışıyor: {command}",
     "locations.placeholder": "Şehir, ülke veya ISO kodu (örn. Sao Paulo / BR)",
-    "locations.top_last_update": "İlk {count} konum • Son güncelleme: {time}",
     "locations.search_placeholder": "Şehir, ülke veya ISO'ya göre filtrele",
     "locations.search_label": "Listeye göz at",
     "locations.destination_label": "Doğrudan hedef",
