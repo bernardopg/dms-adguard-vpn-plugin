@@ -9,6 +9,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-22
+
 ### Fixed
 
 - The widget no longer uses the deprecated `DankTextField` shim: the three text fields are `DTextField` from `qs.DCommon.Widgets` (#8).
@@ -50,6 +52,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - Tooling: Node.js 26 LTS and npm 12 in CI (`.node-version`, `packageManager`), `actions/checkout` v7.0.1, `actions/setup-node` v7.2.0, KaTeX override raised to 0.19, Dependabot now also updates GitHub Actions.
 - README: install through `dms plugins install`, plugin path corrected to `~/.config/dms/plugins`, usage table for pill / Control Center / keyboard, registry and documentation links updated to the `duxlabs-dev` organization.
 - Removed 8 translation keys that no code used from all 22 locales (173 keys each, with the new `hero.connected_hint`).
+
+> **Full notes ->** [docs/releases/v2.0.0.md](./docs/releases/v2.0.0.md)
 
 ## [1.7.0] - 2026-11-26
 
@@ -345,6 +349,39 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 Todas as mudanças relevantes deste projeto são documentadas aqui. O inglês acima é a fonte primária; esta seção fornece a tradução PT-BR.
 
 ### [Não lançado]
+
+### [2.0.0] - 2026-12-22
+
+#### Adicionado
+
+- **Tile na Central de Controle.** O plugin pode ser adicionado à Central de Controle: o tile mostra o estado da conexão e o ícone conecta / desconecta (nova capability `control-center`).
+- **Clique direito na pill da barra** conecta / desconecta com a estratégia padrão, sem abrir o popout.
+- Suíte de testes para o plugin inteiro (`npm test` e CI): Qt Quick Test para Service, Widget (ponta a ponta, pela UI), tela de Settings e i18n, mais testes de shell para o preflight, o abridor de log e o helper systemd, com gate de cobertura. Veja [docs/TESTING.md](./docs/TESTING.md).
+- Workflow de release: a tag `vX.Y.Z` é conferida contra `plugin.json`, CHANGELOG e notas, o pipeline Quality roda no commit da tag e só então o release é criado.
+- `scripts/check-dms-api.mjs` confere a API do DankMaterialShell usada pelo plugin (e o `plugin.json` contra o schema) na versão mínima suportada e na mais recente.
+- Screenshots novas (UI em inglês, 2x) em `docs/screenshots/`.
+
+#### Corrigido
+
+- O widget não usa mais o shim obsoleto `DankTextField` (#8) nem o alias `leftIcon` dos sliders; `showCloseButton` deixou de ser definido.
+- O erro de uma ação que falhou continua visível no popout até a próxima ação, com a dica de localização; antes era apagado pelo poll de status seguinte.
+- A caixa do comando de login não vaza mais do card com caminho longo do CLI.
+- O botão de protocolo não corta mais o rótulo em idiomas longos; Modo e Protocolo ocupam a largura toda.
+- Durante um comando o popout mostra o nome da ação no idioma da UI, não o id interno.
+- Conectado, o hero mostra um texto próprio (`hero.connected_hint`, 22 locales); o cabeçalho formata a localização como o resto da UI; "Último comando" mostra o CLI pelo nome.
+- A pill segue a barra (escala de fonte e cores de widget), nunca quebra linha, e o ícone não fica mais inclinado depois de um comando.
+- Sem o CLI, o popout não mostra mais chips de modo / protocolo / canal com valores padrão.
+- Botões de ação são sempre paradas de Tab (o Qt registrava um aviso quando um botão focado se desabilitava).
+- Abrir o log (exit 45) não confunde mais uma linha `DBG:` com o caminho do log; o fallback de `$HOME` do preflight e do abridor de log passa a valer.
+- `scripts/adguardvpn-dms-control` aceita localizações não-ASCII (`São Paulo`) no locale C. Reinstale o helper para receber a correção.
+- `scripts/validate-qml.sh` usa sempre o `qmlformat` do Qt 6.
+
+#### Alterado
+
+- CI em um pipeline encadeado com um único status `Quality gate`; workflows sem permissões padrão, sem cache de dependências, `npm audit` bloqueante, dependency review, actionlint e zizmor.
+- Ferramentas: Node.js 26 LTS e npm 12 no CI, `actions/checkout` v7.0.1, `actions/setup-node` v7.2.0, override do KaTeX em 0.19, Dependabot para GitHub Actions.
+- README: instalação via `dms plugins install`, caminho corrigido para `~/.config/dms/plugins`, tabela de uso e links para a organização `duxlabs-dev`.
+- 8 chaves de tradução sem uso removidas dos 22 locales (173 chaves cada).
 
 ### [1.7.0] - 2026-11-26
 
