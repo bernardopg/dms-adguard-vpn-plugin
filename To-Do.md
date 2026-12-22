@@ -12,7 +12,6 @@
 - [ ] **Completar traduções dos locales estendidos** — 106-116 chaves em fallback EN por locale (saída do `check-i18n-keys.mjs`). Priorizar es_ES/fr_FR/de_DE.
 - [ ] **Gerar lista de idiomas das Settings a partir de array** — `AdGuardVpnSettings.qml:92-191`: 23 opções hardcoded; gerar via `options: AdGuardVpnI18n.availableLocales.map(...)` e centralizar no I18n singleton.
 - [ ] **Backoff/regulagem do `licenseRefresh`** — watchdog de 45s ok, mas considerar pular refresh de license quando popout fechado (telemetria desnecessária).
-- [ ] **Banner de erro dismissível** — erros de connect somem no próximo poll bem-sucedido (~8s) porque `parseStatus` zera `lastError`; manter último erro de ação num banner fechável separado do erro de status.
 
 ## P3 — Documentação
 

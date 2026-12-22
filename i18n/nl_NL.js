@@ -63,6 +63,7 @@ var translations = ({
 
     "hero.eyebrow": "Tunnelbeheer",
     "hero.offline_hint": "Klaar om verkeer te beveiligen, regio's te wisselen en transportgedrag af te stemmen.",
+    "hero.connected_hint": "Verkeer is beveiligd. Wissel van regio of pas het transport op elk moment aan.",
     "hero.unavailable_hint": "Controleer het CLI-pad en de sessiestatus in de instellingen.",
     "hero.command_output": "Opdrachtuitvoer",
     "hero.connect_description": "Start de VPN met uw voorkeursstrategie en huidige runtime-instellingen.",

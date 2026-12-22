@@ -63,6 +63,7 @@ var translations = ({
 
     "hero.eyebrow": "터널 제어",
     "hero.offline_hint": "트래픽 보호, 지역 전환, 전송 동작 조정을 시작할 준비가 되었습니다.",
+    "hero.connected_hint": "트래픽이 보호되고 있습니다. 언제든지 지역을 바꾸거나 전송 방식을 조정하세요.",
     "hero.unavailable_hint": "설정에서 CLI 경로와 세션 상태를 확인하세요.",
     "hero.command_output": "명령 출력",
     "hero.connect_description": "선호하는 전략과 현재 런타임 설정으로 VPN을 시작합니다.",

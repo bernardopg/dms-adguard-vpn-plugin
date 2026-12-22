@@ -63,6 +63,7 @@ var translations = ({
 
     "hero.eyebrow": "Tunnel-Steuerung",
     "hero.offline_hint": "Bereit, den Datenverkehr zu sichern, Regionen zu wechseln und das Transportverhalten anzupassen.",
+    "hero.connected_hint": "Der Datenverkehr ist geschützt. Region wechseln oder Transport jederzeit anpassen.",
     "hero.unavailable_hint": "Prüfen Sie den CLI-Pfad und den Sitzungsstatus in den Einstellungen.",
     "hero.command_output": "Befehlsausgabe",
     "hero.connect_description": "Starten Sie das VPN mit Ihrer bevorzugten Strategie und den aktuellen Laufzeiteinstellungen.",

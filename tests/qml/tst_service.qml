@@ -222,6 +222,10 @@ TestCase {
         compare(cli.count("version"), 1, "binary changed: probe again");
         compare(cli.lastCommand("version")[0], "/usr/local/bin/adguardvpn-cli");
         compare(service.cliAvailable, true);
+
+        service.setMode("socks");
+        compare(cli.lastCommand("set-mode")[0], "/usr/local/bin/adguardvpn-cli", "the full path is what runs");
+        compare(service.lastCommandText, "adguardvpn-cli config set-mode socks", "the name is what is shown");
     }
 
     // ------------------------------------------------------------------
@@ -604,6 +608,10 @@ TestCase {
         const error = toasts("error")[0];
         verify(error.details.indexOf("no location with the specified city name") >= 0);
         verify(error.details.indexOf("Try refreshing locations and using the ISO code (e.g., BR).") >= 0, "hint appended");
+        compare(service.lastError, "", "cleared by the status poll that follows");
+        compare(service.actionError, error.details, "kept for the UI until the next action");
+        service.connectFastest();
+        compare(service.actionError, "");
         compare(service.buildLocationHelpHint("Location not found"), "Try refreshing locations and using the ISO code (e.g., BR).");
         compare(service.buildLocationHelpHint(null), "");
     }
@@ -670,6 +678,7 @@ TestCase {
             compare(cli.count("connect"), 0, "connect must not run");
             compare(service.commandRunning, false);
             compare(service.lastError, cases[i].message);
+            compare(service.actionError, cases[i].message);
             compare(toasts("error")[0].details, cases[i].message);
             compare(service.lastCommandExitCode, cases[i].answer.exitCode);
             compare(service.lastCommandOutput, cases[i].answer.stdout || "prepare_failed");

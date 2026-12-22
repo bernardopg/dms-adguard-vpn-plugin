@@ -63,6 +63,7 @@ var translations = ({
 
     "hero.eyebrow": "Kontrol tunnel",
     "hero.offline_hint": "Siap mengamankan lalu lintas, mengganti wilayah, dan menyesuaikan perilaku transport.",
+    "hero.connected_hint": "Lalu lintas terlindungi. Ganti wilayah atau atur transport kapan saja.",
     "hero.unavailable_hint": "Periksa jalur CLI dan status sesi di pengaturan.",
     "hero.command_output": "Keluaran perintah",
     "hero.connect_description": "Mulai VPN menggunakan strategi yang Anda pilih dan pengaturan runtime saat ini.",

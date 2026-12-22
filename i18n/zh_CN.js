@@ -63,6 +63,7 @@ var translations = ({
 
     "hero.eyebrow": "隧道控制",
     "hero.offline_hint": "已准备就绪，可保护流量、切换区域并调整传输行为。",
+    "hero.connected_hint": "流量已受保护。可随时切换地区或调整传输方式。",
     "hero.unavailable_hint": "请在设置中检查 CLI 路径与会话状态。",
     "hero.command_output": "命令输出",
     "hero.connect_description": "使用你首选的策略和当前运行时设置启动 VPN。",

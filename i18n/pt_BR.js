@@ -63,6 +63,7 @@ var translations = ({
 
     "hero.eyebrow": "Controle do túnel",
     "hero.offline_hint": "Pronto para proteger o tráfego, trocar de região e ajustar o transporte.",
+    "hero.connected_hint": "Tráfego protegido. Troque de região ou ajuste o transporte quando quiser.",
     "hero.unavailable_hint": "Verifique o caminho do CLI e o estado da sessão nas configurações.",
     "hero.command_output": "Saída do comando",
     "hero.connect_description": "Inicia a VPN usando sua estratégia preferida e as configurações atuais.",

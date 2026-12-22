@@ -83,6 +83,10 @@ Item {
     property int locationsFailureStreak: 0
     property string lastError: ""
     property string lastErrorDebug: ""
+    // Error of the last write action. Unlike lastError it survives the status
+    // poll that follows a failed action, so the UI can keep showing it until
+    // the next action starts.
+    property string actionError: ""
     property string lastStatusRaw: ""
     property string lastConfigRaw: ""
     property string lastLicenseRaw: ""
@@ -683,7 +687,9 @@ Item {
     }
 
     function recordLastCommand(args, exitCode, cleanOutputText) {
-        const fullCommand = [adguardBinary].concat(args || []);
+        // Show the binary by name: a full path pushes the actual command out
+        // of the space the UI has for it.
+        const fullCommand = [adguardBinary.split("/").pop()].concat(args || []);
         const lines = (cleanOutputText || "").split("\n").map(line => line.trim()).filter(Boolean);
 
         lastCommandText = fullCommand.join(" ");
@@ -1081,6 +1087,7 @@ Item {
         runningCommand = operation;
         lastError = "";
         lastErrorDebug = "";
+        actionError = "";
         suspendPolling();
 
         const executeAction = () => {
@@ -1121,6 +1128,7 @@ Item {
                 if (hint) {
                     lastError = `${lastError}\n${hint}`;
                 }
+                actionError = lastError;
                 ToastService.showError(t("app.title", "AdGuard VPN"), lastError);
                 refreshStatus();
             }, options && options.timeoutMs ? options.timeoutMs : undefined);
@@ -1139,6 +1147,7 @@ Item {
                 resumePolling();
                 recordLastCommand(args, prepExitCode, prepStatus || "prepare_failed");
                 lastError = prepStatus === "multi-default" ? t("toast.multiple_default_routes", "Multiple default routes are active. Disconnect the redundant network interface before connecting in TUN mode.") : (prepStatus === "busy" ? t("toast.runtime_busy", "AdGuard VPN runtime is still busy after cleanup. Try again in a few seconds.") : t("toast.runtime_cleanup_failed", "Could not recover the AdGuard VPN runtime before connecting."));
+                actionError = lastError;
                 ToastService.showError(t("app.title", "AdGuard VPN"), lastError);
                 refreshStatus();
             });

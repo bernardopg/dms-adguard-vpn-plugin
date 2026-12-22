@@ -63,6 +63,7 @@ var translations = ({
 
     "hero.eyebrow": "Sterowanie tunelem",
     "hero.offline_hint": "Gotowy do zabezpieczenia ruchu, zmiany regionów i dostrajania transportu.",
+    "hero.connected_hint": "Ruch jest chroniony. Zmień region lub dostosuj transport w dowolnej chwili.",
     "hero.unavailable_hint": "Sprawdź ścieżkę CLI i stan sesji w ustawieniach.",
     "hero.command_output": "Wynik polecenia",
     "hero.connect_description": "Uruchom VPN z preferowaną strategią i bieżącymi ustawieniami środowiska.",

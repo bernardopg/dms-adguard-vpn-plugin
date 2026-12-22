@@ -243,6 +243,8 @@ Item {
             compare(icon.color, Theme.primary);
             compare(label.text, "Sao Paulo");
             compare(verticalIcon.name, "shield_lock");
+            compare(widget.popoutItem.detailsText, "Connected (Sao Paulo)", "same location format as the rest of the UI");
+            compare(widget.heroSupportingText, "Traffic is protected. Switch regions or tune the transport at any time.");
             compare(widget.heroAccent, Theme.primary);
 
             cli.overrides.status = () => ({
@@ -252,6 +254,7 @@ Item {
             AdGuardVpnService.refreshStatus();
             compare(label.text, "Connected");
             compare(widget.heroTitle, "Connected to Location Unknown");
+            compare(widget.popoutItem.detailsText, "Connected (status details unavailable)");
 
             PluginService.savePluginData(pluginId, "showLocationInBar", false);
             compare(widget.showLocationInBar, false);
@@ -285,7 +288,7 @@ Item {
             click(button("speed"));
             compare(icon.name, "sync");
             compare(label.text, "...");
-            compare(widget.heroSupportingText, "Running: connectFastest.prepare");
+            compare(widget.heroSupportingText, "Running: Fastest");
             compare(widget.commandsAvailable, false);
             delete cli.hold.prepare;
             Proc.complete(Proc.pending()[0], "clean", 0);
@@ -356,6 +359,26 @@ Item {
             verify(!shows("Not logged in"));
         }
 
+        function test_long_login_command_stays_on_one_line_inside_its_box() {
+            const longPath = "/opt/some/very/long/installation/prefix/for/adguard/vpn/releases/current/bin/adguardvpn-cli";
+            open({
+                adguardBinary: longPath
+            }, fake => {
+                fake.binary = longPath;
+                fake.loggedIn = false;
+            });
+            settleLayout();
+            const command = all(item => item.text === `${longPath} login`)[0];
+            compare(command.lineCount, 1);
+            compare(command.truncated, true);
+            compare(command.elide, Text.ElideMiddle);
+            compare(command.width, command.parent.width - 2 * Theme.spacingM, "bounded by its box");
+            compare(command.height <= command.parent.height, true);
+
+            click(button("content_copy"));
+            compare(cli.clipboard, `${longPath} login`, "the full command is copied");
+        }
+
         function test_dns_leak_warning_is_shown_only_when_flagged() {
             open();
             verify(!shows("DNS may bypass the tunnel"));
@@ -416,12 +439,49 @@ Item {
                         stdout: "Failed to connect: handshake error",
                         exitCode: 1
                     });
-            cli.hold.status = true;
             click(button("speed"));
-            compare(widget.heroSupportingText, "Failed to connect: handshake error");
+            settle();
             compare(ToastService.last().level, "error");
-            delete cli.hold.status;
-            Proc.complete(Proc.pending()[0], cli.statusText(), 0);
+            compare(AdGuardVpnService.lastError, "", "the follow-up status poll succeeded");
+            compare(widget.heroSupportingText, "Failed to connect: handshake error", "the action error outlives that poll");
+            const supporting = all(item => item.text === widget.heroSupportingText && item.wrapMode !== undefined)[0];
+            compare(supporting.color, Theme.warning);
+            const output = all(item => item.text === "Failed to connect: handshake error" && item.maximumLineCount === 4)[0];
+            compare(output.color, Theme.warning, "failed command output is highlighted");
+
+            // The next action replaces it: while running, then on success.
+            delete cli.overrides.connect;
+            cli.hold.connect = true;
+            click(button("speed"));
+            compare(widget.heroSupportingText, "Running: Fastest");
+            delete cli.hold.connect;
+            Proc.complete(Proc.pending()[0], cli.connectTo(cli.fastestLocation()).stdout, 0);
+            settle();
+            compare(widget.heroError, "");
+            compare(all(item => item.text === "Successfully connected to SAO PAULO" && item.maximumLineCount === 4)[0].color, Theme.surfaceText);
+        }
+
+        function test_running_command_has_a_readable_label() {
+            open();
+            compare(widget.commandLabel("connectFastest.prepare"), "Fastest");
+            compare(widget.commandLabel("connectLocation"), "Connect");
+            compare(widget.commandLabel("disconnect"), "Disconnect");
+            compare(widget.commandLabel("setMode"), "Mode");
+            compare(widget.commandLabel("setProtocol"), "Protocol");
+            compare(widget.commandLabel("setUpdateChannel"), "Update channel");
+            compare(widget.commandLabel("setDns"), "DNS upstream");
+            compare(widget.commandLabel("somethingNew"), "somethingNew");
+            compare(widget.commandLabel(null), "");
+        }
+
+        function test_configuration_buttons_have_room_for_their_labels() {
+            open();
+            settleLayout();
+            for (const label of ["TUN", "SOCKS", "Auto", "HTTP2", "QUIC", "Release", "Beta", "Nightly"]) {
+                const item = buttonByLabel(label);
+                verify(item.width >= 104, `${label} is wide enough (${item.width})`);
+                compare(item.showLeadingIcon, true, `${label} shows its icon`);
+            }
         }
 
         // ------------------------------------------------------------------

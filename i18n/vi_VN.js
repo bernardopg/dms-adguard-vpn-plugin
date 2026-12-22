@@ -63,6 +63,7 @@ var translations = ({
 
     "hero.eyebrow": "Điều khiển đường hầm",
     "hero.offline_hint": "Sẵn sàng bảo mật lưu lượng, chuyển vùng và tinh chỉnh hành vi truyền tải.",
+    "hero.connected_hint": "Lưu lượng đã được bảo vệ. Đổi khu vực hoặc tinh chỉnh giao thức truyền bất cứ lúc nào.",
     "hero.unavailable_hint": "Kiểm tra đường dẫn CLI và trạng thái phiên trong cài đặt.",
     "hero.command_output": "Đầu ra lệnh",
     "hero.connect_description": "Khởi chạy VPN bằng chiến lược ưu tiên và thiết lập tiền trình hiện tại.",

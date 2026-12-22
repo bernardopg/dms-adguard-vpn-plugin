@@ -63,6 +63,7 @@ var translations = ({
 
     "hero.eyebrow": "トンネル制御",
     "hero.offline_hint": "トラフィックの保護、リージョンの切り替え、転送動作の調整の準備ができています。",
+    "hero.connected_hint": "通信は保護されています。いつでも地域の切り替えや転送方式の調整ができます。",
     "hero.unavailable_hint": "設定で CLI のパスとセッション状態を確認してください。",
     "hero.command_output": "コマンド出力",
     "hero.connect_description": "お好みの戦略と現在のランタイム設定を使用して VPN を開始します。",
