@@ -5,9 +5,7 @@ Column {
 
     property string headerText: ""
     property string detailsText: ""
-    property bool showCloseButton: false
     property var closePopout: null
-    property var parentPopout: null
 
     readonly property int headerHeight: popoutHeader.visible ? popoutHeader.height : 0
     readonly property int detailsHeight: popoutDetails.visible ? popoutDetails.implicitHeight : 0

@@ -188,7 +188,7 @@ Informe o usuário:
 > Release `vX.Y.Z` publicado com sucesso.
 >
 > **Próximos passos opcionais:**
-> - Atualizar o PR de submissão no registro DMS ([AvengeMedia/dms-plugin-registry](https://github.com/AvengeMedia/dms-plugin-registry)) com a nova versão.
+> - Atualizar o PR de submissão no registro DMS ([duxlabs-dev/dux-plugin-registry](https://github.com/duxlabs-dev/dux-plugin-registry)) com a nova versão.
 > - Comunicar o release nos canais relevantes.
 
 ---

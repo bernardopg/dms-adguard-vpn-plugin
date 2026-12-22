@@ -24,10 +24,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - When connected, the hero no longer says the plugin is "ready to secure traffic"; new key `hero.connected_hint` (all 22 locales).
 - The popout header formats the location like the rest of the UI (`Connected (Sao Paulo)`, not `SAO PAULO`).
 - "Last command" shows the CLI by name instead of its full path, so the command itself is not pushed out of view.
+- The bar pill follows the bar: text uses the bar's font scale (`textSize`) and the widget text/icon colours instead of fixed popout tokens, and never wraps.
+- The status icon is no longer left tilted after a command: the spin animation resets to upright when it stops, and only runs while the bar is visible.
+- With the CLI unavailable the popout no longer shows default mode / protocol / channel chips as if they were real values.
+- Settings screen: group headers have room above them, and the systemd option label follows the capitalization of the others.
+- `showCloseButton` is no longer set on the popout (DankMaterialShell 2.x ignores it).
 - `scripts/validate-qml.sh` always uses the Qt 6 `qmlformat`. On systems that also ship Qt 5 it silently picked the Qt 5 binary; in CI a missing formatter is now an error instead of a skipped check.
 
 ### Added
 
+- **Control Center tile.** The plugin can be added to the Control Center: the tile shows the connection state and its icon connects / disconnects (new capability `control-center`).
+- **Right click on the bar pill** connects / disconnects with the default strategy, without opening the popout.
 - Test suite for the whole plugin, run by `npm test` and in CI: Qt Quick Test suites for the Service, the Widget (end to end, driven through the UI), the settings screen and the i18n singleton, plus shell tests for the connect preflight, the tunnel-log opener and the systemd helper. See [docs/TESTING.md](./docs/TESTING.md).
 - Coverage gate: the tests run on an instrumented copy of the QML/JS sources and every function, signal handler, binding block and control-flow block must be hit.
 - `scripts/check-dms-api.mjs` and a CI job that check the DankMaterialShell API the plugin depends on against the minimum supported and the latest DMS release, weekly and on every change.
@@ -37,6 +44,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ### Changed
 
 - Tooling: Node.js 26 LTS and npm 12 in CI (`.node-version`, `packageManager`), `actions/checkout` v7.0.1, `actions/setup-node` v7.2.0, KaTeX override raised to 0.19, Dependabot now also updates GitHub Actions.
+- README: install through `dms plugins install`, plugin path corrected to `~/.config/dms/plugins`, usage table for pill / Control Center / keyboard, registry and documentation links updated to the `duxlabs-dev` organization.
 - Removed 8 translation keys that no code used from all 22 locales (173 keys each, with the new `hero.connected_hint`).
 
 ## [1.7.0] - 2026-11-26

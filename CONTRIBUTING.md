@@ -11,7 +11,7 @@ Thanks for your interest in improving the AdGuard VPN plugin! Whether you're fix
 ```bash
 # 1. Clone the repo into DMS plugins directory
 git clone https://github.com/bernardopg/dms-adguard-vpn-plugin.git \
-  ~/.config/DankMaterialShell/plugins/adguardVPplugin
+  ~/.config/dms/plugins/adguardVPplugin
 
 # 2. Make your changes, then reload
 dms ipc plugins reload adguardVPplugin
@@ -81,7 +81,7 @@ Obrigado pelo interesse em melhorar o plugin AdGuard VPN. Correções, funcional
 ```bash
 # 1. Clone o repo no diretório de plugins do DMS
 git clone https://github.com/bernardopg/dms-adguard-vpn-plugin.git \
-  ~/.config/DankMaterialShell/plugins/adguardVPplugin
+  ~/.config/dms/plugins/adguardVPplugin
 
 # 2. Faça alterações e recarregue
 dms ipc plugins reload adguardVPplugin

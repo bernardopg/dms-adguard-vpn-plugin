@@ -84,6 +84,7 @@ PluginSettings {
     StyledText {
         width: parent.width
         text: root.t("settings.group.interface", "Interface")
+        topPadding: Theme.spacingM
         font.pixelSize: Theme.fontSizeSmall
         font.weight: Font.DemiBold
         color: Theme.surfaceVariantText
@@ -200,6 +201,7 @@ PluginSettings {
     StyledText {
         width: parent.width
         text: root.t("settings.group.runtime", "Runtime")
+        topPadding: Theme.spacingM
         font.pixelSize: Theme.fontSizeSmall
         font.weight: Font.DemiBold
         color: Theme.surfaceVariantText
@@ -238,6 +240,7 @@ PluginSettings {
     StyledText {
         width: parent.width
         text: root.t("settings.group.behavior", "Connection behavior")
+        topPadding: Theme.spacingM
         font.pixelSize: Theme.fontSizeSmall
         font.weight: Font.DemiBold
         color: Theme.surfaceVariantText
@@ -292,6 +295,7 @@ PluginSettings {
     StyledText {
         width: parent.width
         text: root.t("settings.group.automation", "Automation")
+        topPadding: Theme.spacingM
         font.pixelSize: Theme.fontSizeSmall
         font.weight: Font.DemiBold
         color: Theme.surfaceVariantText
@@ -321,6 +325,7 @@ PluginSettings {
     StyledText {
         width: parent.width
         text: root.t("settings.group.advanced", "Advanced")
+        topPadding: Theme.spacingM
         font.pixelSize: Theme.fontSizeSmall
         font.weight: Font.DemiBold
         color: Theme.surfaceVariantText
@@ -335,7 +340,7 @@ PluginSettings {
 
     ToggleSetting {
         settingKey: "useSystemdService"
-        label: root.t("settings.systemd_service.label", "Use systemd-managed tunnel")
+        label: root.t("settings.systemd_service.label", "Use Systemd-Managed Tunnel")
         description: root.t("settings.systemd_service.description", "Delegate connect and disconnect to the optional adguardvpn-dms-control helper. Enable only after installing and authorizing the matching system service.")
         defaultValue: false
     }
