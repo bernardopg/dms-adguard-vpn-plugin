@@ -9,12 +9,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-22
+
 ### Changed
 
 - **Polling follows visibility.** Config, license and location polls only run while a pill, tile or the popout is live; with none of them the status poll slows to 30 s (it keeps the configured cadence when auto-reconnect is on). A surface that comes back after a while triggers one catch-up read.
 - Minimum status refresh interval raised from 3 s to 5 s; a stored lower value is clamped.
 - Copying uses the shell's own clipboard command (`dms cl copy`) instead of `wl-copy` / `xclip`.
 - Popout and settings sizes, radii and icon sizes come from Theme tokens (`buttonHeight*`, `iconSize*`, `iconButtonSize`, `cornerRadiusL`, `fullRadius()`), and the login command uses `Theme.monoFontFamily`. Text fields use the shell's default field height.
+
+> **Full notes ->** [docs/releases/v2.0.1.md](./docs/releases/v2.0.1.md)
 
 ## [2.0.0] - 2026-12-22
 
@@ -356,6 +360,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 Todas as mudanças relevantes deste projeto são documentadas aqui. O inglês acima é a fonte primária; esta seção fornece a tradução PT-BR.
 
 ### [Não lançado]
+
+### [2.0.1] - 2026-12-22
+
+#### Alterado
+
+- **O polling segue a visibilidade.** Config, licença e localizações só são consultadas enquanto uma pill, um tile ou o popout estiver ativo; sem nenhum, o status cai para 30 s (mantém a cadência configurada com auto-reconectar ligado). Uma superfície que volta depois de um tempo dispara uma leitura de atualização.
+- Intervalo mínimo de atualização de status elevado de 3 s para 5 s; um valor menor já salvo é ajustado.
+- A cópia usa o comando de clipboard do próprio shell (`dms cl copy`) em vez de `wl-copy` / `xclip`.
+- Tamanhos, raios e ícones do popout e das configurações vêm de tokens do Theme, e o comando de login usa `Theme.monoFontFamily`. Campos de texto usam a altura padrão do shell.
 
 ### [2.0.0] - 2026-12-22
 

@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/bernardopg/dms-adguard-vpn-plugin/actions/workflows/quality.yml"><img src="https://github.com/bernardopg/dms-adguard-vpn-plugin/actions/workflows/quality.yml/badge.svg" alt="Quality CI" /></a>
-  <img src="https://img.shields.io/badge/version-2.0.0-e8924a" alt="Version 2.0.0" />
+  <img src="https://img.shields.io/badge/version-2.0.1-e8924a" alt="Version 2.0.1" />
   <img src="https://img.shields.io/badge/DankMaterialShell-%E2%89%A5%202.0.0-5a6a8a" alt="DMS >= 2.0.0" />
   <img src="https://img.shields.io/badge/i18n-22%20locales-3b82f6" alt="22 locales" />
   <img src="https://img.shields.io/badge/tests-parsers%20%C2%B7%20QML%20%C2%B7%20shell-2ea44f" alt="Parser, QML and shell tests" />
